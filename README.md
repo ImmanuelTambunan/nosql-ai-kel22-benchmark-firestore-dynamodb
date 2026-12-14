@@ -1,0 +1,1 @@
+# nosql-ai-kel22-benchmark-firestore-dynamodb
