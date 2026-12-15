@@ -1,0 +1,398 @@
+TY  - JOUR
+AU  - Ahmed, Javed
+AU  - Karpenko, Alexander
+AU  - Tarasyuk, Olga
+AU  - Gorbenko, Anatoliy
+AU  - Sheikh-Akbari, Akbar
+TI  - Consistency Issue and Related Trade-offs in Distributed Replicated Systems and Databases: A Review
+JO  - Radioelectronic and Computer Systems
+PY  - 2023
+IS  - 2
+SP  - 171
+EP  - 179
+DO  - 10.32620/reks.2023.2.14
+ER  -
+
+TY  - JOUR
+AU  - Barnhart, Bradley
+AU  - Brooker, Marc
+AU  - Chinenkov, Daniil
+AU  - Hooper, Tony
+AU  - Im, Jihoun
+AU  - Jha, Prakash Chandra
+AU  - Kraska, Tim
+AU  - Kurakula, Ashok
+AU  - Kuznetsov, Alexey
+AU  - McAlister, Grant
+AU  - Muthukrishnan, Arjun
+AU  - Narayanan, Aravinthan
+AU  - Terry, Douglas
+AU  - Urgaonkar, Bhuvan
+AU  - Yan, Jiaming
+TI  - Resource Management in Aurora Serverless
+JO  - Proceedings of the VLDB Endowment
+PY  - 2024
+VL  - 17
+IS  - 12
+SP  - 4038
+EP  - 4050
+DO  - 10.14778/3685800.3685825
+ER  -
+
+TY  - JOUR
+AU  - Bell, Matt
+AU  - Gay, David
+AU  - Jacobsson, Per
+AU  - Kesavan, Ram
+AU  - Lal, Namita
+AU  - Li, Xijiao
+AU  - Wu, Hui
+TI  - The Live Database: Firestore's Scalable and Consistent Realtime Queries
+JO  - Proceedings of the VLDB Endowment
+PY  - 2026
+VL  - 19
+IS  - 12
+SP  - 4130
+EP  - 4142
+DO  - 10.14778/3827998.3828021
+ER  -
+
+TY  - JOUR
+AU  - Dong, Haowen
+AU  - Zhang, Chao
+AU  - Li, Guoliang
+AU  - Zhang, Huanchen
+TI  - Cloud-Native Databases: A Survey
+JO  - IEEE Transactions on Knowledge and Data Engineering
+PY  - 2024
+VL  - 36
+IS  - 12
+SP  - 7772
+EP  - 7791
+DO  - 10.1109/TKDE.2024.3397508
+ER  -
+
+TY  - CONF
+AU  - Elhemali, Mostafa
+AU  - Gallagher, Niall
+AU  - Gordon, Nick
+AU  - Idziorek, Joseph
+AU  - Krog, Richard
+AU  - Lazier, Colin
+AU  - Mo, Erben
+AU  - Mritunjai, Akhilesh
+AU  - Perianayagam, Somasundaram
+AU  - Rath, Tim
+AU  - Sivasubramanian, Swami
+AU  - Sorenson, James Christopher
+AU  - Sosothikul, Sroaj
+AU  - Terry, Doug
+AU  - Vig, Akshat
+TI  - Amazon DynamoDB: A Scalable, Predictably Performant, and Fully Managed NoSQL Database Service
+T2  - 2022 USENIX Annual Technical Conference (USENIX ATC 22)
+PY  - 2022
+SP  - 1037
+EP  - 1048
+PB  - USENIX Association
+CY  - Carlsbad, CA, USA
+UR  - https://www.usenix.org/conference/atc22/presentation/elhemali
+ER  -
+
+TY  - JOUR
+AU  - Ferreira, Saulo
+AU  - Mendonça, Júlio
+AU  - Nogueira, Bruno
+AU  - Tiengo, Willy
+AU  - Andrade, Ermeson
+TI  - Benchmarking Consistency Levels of Cloud-Distributed NoSQL Databases Using YCSB
+JO  - IEEE Access
+PY  - 2025
+VL  - 13
+SP  - 63428
+EP  - 63438
+DO  - 10.1109/ACCESS.2025.3558923
+ER  -
+
+TY  - JOUR
+AU  - Hassan, Hassan B.
+AU  - Barakat, Saman A.
+AU  - Sarhan, Qusay I.
+TI  - Survey on Serverless Computing
+JO  - Journal of Cloud Computing
+PY  - 2021
+VL  - 10
+IS  - 1
+SP  - 39
+DO  - 10.1186/s13677-021-00253-7
+ER  -
+
+TY  - JOUR
+AU  - Huang, Yi-Zheng
+AU  - Huang, Jimmy Xiangji
+TI  - A Survey on Retrieval-Augmented Text Generation for Large Language Models
+JO  - ACM Computing Surveys
+PY  - 2026
+VL  - 58
+IS  - 12
+SP  - 1
+EP  - 38
+DO  - 10.1145/3805774
+ER  -
+
+TY  - CONF
+AU  - Idziorek, Joseph
+AU  - Keyes, Alex
+AU  - Lazier, Colin
+AU  - Perianayagam, Somu
+AU  - Ramanathan, Prithvi
+AU  - Sorenson, James Christopher
+AU  - Terry, Doug
+AU  - Vig, Akshat
+TI  - Distributed Transactions at Scale in Amazon DynamoDB
+T2  - 2023 USENIX Annual Technical Conference (USENIX ATC 23)
+PY  - 2023
+SP  - 705
+EP  - 717
+PB  - USENIX Association
+CY  - Boston, MA, USA
+UR  - https://www.usenix.org/conference/atc23/presentation/idziorek
+ER  -
+
+TY  - JOUR
+AU  - Khan, Wisal
+AU  - Kumar, Teerath
+AU  - Zhang, Cheng
+AU  - Raj, Kislay
+AU  - Roy, Arunabha M.
+AU  - Luo, Bin
+TI  - SQL and NoSQL Database Software Architecture Performance Analysis and Assessments—A Systematic Literature Review
+JO  - Big Data and Cognitive Computing
+PY  - 2023
+VL  - 7
+IS  - 2
+SP  - 97
+DO  - 10.3390/bdcc7020097
+ER  -
+
+TY  - JOUR
+AU  - Kim, Suneuy
+AU  - Hoang, Yvonne
+AU  - Yu, Tsz Ting
+AU  - Kanwar, Yuvraj Singh
+TI  - GeoYCSB: A Benchmark Framework for the Performance and Scalability Evaluation of Geospatial NoSQL Databases
+JO  - Big Data Research
+PY  - 2023
+VL  - 31
+SP  - 100368
+DO  - 10.1016/j.bdr.2023.100368
+ER  -
+
+TY  - JOUR
+AU  - Kot, Sebastian
+AU  - Smołka, Jakub
+TI  - A Performance Analysis of a Cloud Database on Mobile Devices
+JO  - Journal of Computer Sciences Institute
+PY  - 2023
+VL  - 29
+SP  - 360
+EP  - 365
+DO  - 10.35784/jcsi.3798
+ER  -
+
+TY  - JOUR
+AU  - Kreuzberger, Dominik
+AU  - Kühl, Niklas
+AU  - Hirschl, Sebastian
+TI  - Machine Learning Operations (MLOps): Overview, Definition, and Architecture
+JO  - IEEE Access
+PY  - 2023
+VL  - 11
+SP  - 31866
+EP  - 31879
+DO  - 10.1109/ACCESS.2023.3262138
+ER  -
+
+TY  - JOUR
+AU  - Li, Zijun
+AU  - Guo, Linsong
+AU  - Cheng, Jiagan
+AU  - Chen, Quan
+AU  - He, BingSheng
+AU  - Guo, Minyi
+TI  - The Serverless Computing Survey: A Technical Primer for Design Architecture
+JO  - ACM Computing Surveys
+PY  - 2022
+VL  - 54
+IS  - 10s
+SP  - 1
+EP  - 34
+DO  - 10.1145/3508360
+ER  -
+
+TY  - JOUR
+AU  - Liu, Rui
+AU  - Park, Kwanghyun
+AU  - Psallidas, Fotis
+AU  - Zhu, Xiaoyong
+AU  - Mo, Jinghui
+AU  - Sen, Rathijit
+AU  - Interlandi, Matteo
+AU  - Karanasos, Konstantinos
+AU  - Tian, Yuanyuan
+AU  - Camacho-Rodríguez, Jesús
+TI  - Optimizing Data Pipelines for Machine Learning in Feature Stores
+JO  - Proceedings of the VLDB Endowment
+PY  - 2023
+VL  - 16
+IS  - 13
+SP  - 4230
+EP  - 4239
+DO  - 10.14778/3625054.3625060
+ER  -
+
+TY  - JOUR
+AU  - Mullapudi, Phani Kiran
+TI  - Serverless Database Architectures: A Deep Dive into Design Principles and Performance Considerations
+JO  - International Journal of Information Technology and Management Information Systems
+PY  - 2025
+VL  - 16
+IS  - 2
+SP  - 25
+EP  - 35
+DO  - 10.34218/IJITMIS_16_02_003
+ER  -
+
+TY  - JOUR
+AU  - Nandi, Somesh
+AU  - Shreya, M.
+AU  - Aatre, Kushagra
+AU  - Sinha, Aryan
+AU  - Nischitha, P.
+TI  - Retrieval-Augmented Generation (RAG): A Comprehensive Survey of Architectures, Optimization Strategies, and Open Challenges
+JO  - Discover Artificial Intelligence
+PY  - 2026
+VL  - 6
+SP  - 2047
+DO  - 10.1007/s44163-026-02859-9
+ER  -
+
+TY  - JOUR
+AU  - Pan, James Jie
+AU  - Wang, Jianguo
+AU  - Li, Guoliang
+TI  - Survey of Vector Database Management Systems
+JO  - The VLDB Journal
+PY  - 2024
+VL  - 33
+IS  - 5
+SP  - 1591
+EP  - 1615
+DO  - 10.1007/s00778-024-00864-x
+ER  -
+
+TY  - JOUR
+AU  - Pan, Shirui
+AU  - Luo, Linhao
+AU  - Wang, Yufei
+AU  - Chen, Chen
+AU  - Wang, Jiapu
+AU  - Wu, Xindong
+TI  - Unifying Large Language Models and Knowledge Graphs: A Roadmap
+JO  - IEEE Transactions on Knowledge and Data Engineering
+PY  - 2024
+VL  - 36
+IS  - 7
+SP  - 3580
+EP  - 3599
+DO  - 10.1109/TKDE.2024.3352100
+ER  -
+
+TY  - JOUR
+AU  - Peng, Boci
+AU  - Zhu, Yun
+AU  - Liu, Yongchao
+AU  - Bo, Xiaohe
+AU  - Shi, Haizhou
+AU  - Hong, Chuntao
+AU  - Zhang, Yan
+AU  - Tang, Siliang
+TI  - Graph Retrieval-Augmented Generation: A Survey
+JO  - ACM Transactions on Information Systems
+PY  - 2026
+VL  - 44
+IS  - 2
+SP  - 1
+EP  - 52
+DO  - 10.1145/3777378
+ER  -
+
+TY  - JOUR
+AU  - Semma, Bahtiar
+TI  - Cloud Computing: Google Firebase Firestore Optimization Analysis
+JO  - Indonesian Journal of Electrical Engineering and Computer Science
+PY  - 2023
+VL  - 29
+IS  - 3
+SP  - 1719
+EP  - 1728
+DO  - 10.11591/ijeecs.v29.i3.pp1719-1728
+ER  -
+
+TY  - JOUR
+AU  - Wooders, Sarah
+AU  - Mo, Xiangxi
+AU  - Narang, Amanda
+AU  - Lin, Kevin
+AU  - Stoica, Ion
+AU  - Hellerstein, Joseph M.
+AU  - Crooks, Natacha
+AU  - Gonzalez, Joseph E.
+TI  - RALF: Accuracy-Aware Scheduling for Feature Store Maintenance
+JO  - Proceedings of the VLDB Endowment
+PY  - 2023
+VL  - 17
+IS  - 3
+SP  - 563
+EP  - 576
+DO  - 10.14778/3632093.3632116
+ER  -
+
+TY  - JOUR
+AU  - Wu, Shangyu
+AU  - Xiong, Ying
+AU  - Cui, Yufei
+AU  - Wu, Haolun
+AU  - Chen, Can
+AU  - Yuan, Ye
+AU  - Huang, Lianming
+AU  - Liu, Xue
+AU  - Kuo, Tei-Wei
+AU  - Guan, Nan
+AU  - Xue, Chun Jason
+TI  - Retrieval-Augmented Generation for Natural Language Processing: A Survey
+JO  - Artificial Intelligence Review
+PY  - 2026
+VL  - 59
+SP  - 192
+DO  - 10.1007/s10462-026-11605-7
+ER  -
+
+TY  - JOUR
+AU  - Zhang, Ze-Yu
+AU  - Dai, Quan-Yu
+AU  - Bo, Xiao-He
+AU  - Ma, Chen
+AU  - Li, Rui
+AU  - Chen, Xu
+AU  - Zhu, Jie-Ming
+AU  - Dong, Zhen-Hua
+AU  - Wen, Ji-Rong
+TI  - A Survey on the Memory Mechanism of Large Language Model-Based Agents
+JO  - ACM Transactions on Information Systems
+PY  - 2025
+VL  - 43
+IS  - 6
+SP  - 1
+EP  - 47
+DO  - 10.1145/3748302
+ER  -
