@@ -1,0 +1,39 @@
+# Dataset files (too large for Git — generated/downloaded via script)
+data/*.json
+data/*.jsonl
+data/*.parquet
+data/*.csv
+data/*.npy
+!data/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Firebase Emulator logs
+node_modules/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+
+# Docker local volume mounts if used
+dynamodb_local_data/
+firestore_emulator_data/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment & credentials (NEVER commit secrets!)
+.env
+*.pem
+*.key
+serviceAccountKey*.json
+aws-credentials*.json

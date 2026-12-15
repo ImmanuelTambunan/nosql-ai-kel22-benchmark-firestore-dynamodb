@@ -1,0 +1,13 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "arxiv_papers",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "primary_category", "order": "ASCENDING" },
+        { "fieldPath": "year", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

@@ -1,0 +1,86 @@
+# =============================================================================
+# Kelompok 22 — 12S3102 Basis Data Lanjut (Institut Teknologi Del)
+# Reproducible Fair Benchmark Environment:
+#   1) Firebase Firestore Emulator (Penanggung jawab: Choqy Pananda Sirait)
+#   2) Amazon DynamoDB Local       (Penanggung jawab: Immanuel Alexander Tambunan)
+#   3) Python 3.11 Benchmark Runner (profile: bench)
+#
+# Both database containers receive IDENTICAL CPU (2.0 cores), RAM (4 GB),
+# and JVM heap (-Xms512m -Xmx2048m) limits for fair experimental comparison.
+# =============================================================================
+
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local:2.5.3
+    container_name: kel22-dynamodb
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data"
+    ports:
+      - "8000:8000"
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms512m -Xmx2048m"
+    volumes:
+      - dynamodb_data:/home/dynamodblocal/data
+    cpus: "2.0"
+    mem_limit: "4g"
+    networks:
+      - benchmark-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:8000 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  firestore-emulator:
+    build:
+      context: ./docker/firestore
+      dockerfile: Dockerfile
+    container_name: kel22-firestore
+    ports:
+      - "8080:8080"   # Firestore Emulator gRPC/REST endpoint
+      - "4000:4000"   # Firebase Emulator Suite Web UI
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms512m -Xmx2048m"
+    volumes:
+      - firestore_data:/app/data
+    cpus: "2.0"
+    mem_limit: "4g"
+    networks:
+      - benchmark-net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:8080 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+
+  benchmark-runner:
+    build:
+      context: ./docker/benchmark
+      dockerfile: Dockerfile
+    container_name: kel22-benchmark
+    profiles: ["bench"]
+    depends_on:
+      - dynamodb-local
+      - firestore-emulator
+    environment:
+      DYNAMODB_ENDPOINT: "http://dynamodb-local:8000"
+      AWS_ACCESS_KEY_ID: "dummy"
+      AWS_SECRET_ACCESS_KEY: "dummy"
+      AWS_DEFAULT_REGION: "ap-southeast-1"
+      FIRESTORE_EMULATOR_HOST: "firestore-emulator:8080"
+      FIRESTORE_PROJECT_ID: "demo-kel22-benchmark"
+    volumes:
+      - ./scripts:/workspace/scripts
+      - ./data:/workspace/data
+      - ./results:/workspace/results
+    working_dir: /workspace
+    networks:
+      - benchmark-net
+    command: ["python", "scripts/smoke_test.py"]
+
+volumes:
+  dynamodb_data:
+  firestore_data:
+
+networks:
+  benchmark-net:
+    driver: bridge
