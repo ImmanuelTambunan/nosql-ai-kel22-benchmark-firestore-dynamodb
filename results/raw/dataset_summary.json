@@ -1,0 +1,32 @@
+{
+  "generated_at_utc": "2026-12-19T09:34:47.629721+00:00",
+  "source_dataset": "librarian-bots/arxiv-metadata-snapshot",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_dim": 384,
+  "embedding_bytes_per_record": 1536,
+  "num_records": 100000,
+  "seed": 42,
+  "year_range": [
+    2002,
+    2026
+  ],
+  "category_distribution": {
+    "cs.LG": 23518,
+    "cs.CV": 20625,
+    "cs.AI": 13674,
+    "cs.CL": 13017,
+    "cs.RO": 9381,
+    "cs.CR": 5432,
+    "cs.SE": 3560,
+    "cs.HC": 2749,
+    "stat.ML": 2468,
+    "cs.DC": 2068,
+    "cs.IR": 2049,
+    "cs.DB": 801,
+    "cs.NE": 658
+  },
+  "parquet_path": "data/arxiv_100k.parquet",
+  "parquet_size_mb": 215.26,
+  "sha256": "8eed512d3f86988087506f48bd98749f21f07660be07385420515d0ed4e20ec9",
+  "elapsed_seconds": 1416.59
+}

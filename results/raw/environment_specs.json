@@ -1,0 +1,16 @@
+﻿{
+    "captured_at_local":  "2026-12-19 17:12:57 +07:00",
+    "cpu_name":  "AMD Ryzen 7 7435HS                             ",
+    "cpu_cores":  8,
+    "cpu_threads":  16,
+    "cpu_max_clock_mhz":  3100,
+    "ram_total_gb":  15.82,
+    "os_caption":  "Microsoft Windows 11 Home Single Language",
+    "os_version":  "10.0.26300",
+    "docker_version":  "Docker version 29.10.2, build 57d3ebd",
+    "compose_version":  "Docker Compose version v5.8.1",
+    "wsl_kernel":  "6.18.58.1-microsoft-standard-WSL2",
+    "container_limits":  "cpus=2.0, mem_limit=3584m (3.5 GiB), JAVA_TOOL_OPTIONS=-Xms512m -Xmx2560m (isolated sequential in-memory parity)",
+    "dynamodb_post100k_stats":  "kel22-dynamodb | CPU=0.21% | MEM=2.829GiB / 3.5GiB (80.82%)",
+    "firestore_post100k_stats":  "kel22-firestore | CPU=0.21% | MEM=2.48GiB / 3.5GiB (70.87%)"
+}
