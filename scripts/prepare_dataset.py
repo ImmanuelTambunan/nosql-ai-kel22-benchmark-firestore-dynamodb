@@ -7,21 +7,22 @@ no Kaggle/HF token required), selects a deterministic subset of N=100,000 record
 and enriches every record with a 384-dimensional float32 dense vector embedding
 using `sentence-transformers/all-MiniLM-L6-v2` via ONNX Runtime (`fastembed`).
 
-Output:
-  data/arxiv_100k.parquet   — Compact columnar dataset (reproducible across runs)
-  data/dataset_summary.json — Exact provenance, category distribution, & size stats
+Crash-proof & resumable design:
+  - Stage 1 saves shuffled metadata to `<output>_meta.parquet` (skips if cached).
+  - Stage 2 computes embeddings in 10,000-record chunks with controlled memory
+    (threads=4, batch_size=64) and saves `.npy` checkpoints under `data/.emb_chunks/`.
+  - Stage 3 merges everything into `data/arxiv_100k.parquet` + summary JSON.
 
 Usage:
   python scripts/prepare_dataset.py --records 100000 --seed 42
-  python scripts/prepare_dataset.py --records 1000 --seed 42 --output data/arxiv_1k_test.parquet
 """
 
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
-import os
 import re
 import time
 from collections import Counter
@@ -57,7 +58,6 @@ YEAR_RE = re.compile(r"(19|20)\d{2}")
 def extract_year(row: dict[str, Any]) -> int:
     """Extract publication year robustly from arXiv id, update_date, or versions."""
     paper_id = str(row.get("id") or "").strip()
-    # Modern arXiv IDs: YYMM.NNNNN (since April 2007)
     if re.match(r"^\d{4}\.\d{4,5}", paper_id):
         yy = int(paper_id[:2])
         return 2000 + yy if yy <= 30 else 1900 + yy
@@ -95,9 +95,9 @@ def count_versions(raw_versions: Any) -> int:
     return 1
 
 
-def stream_arxiv_records(target_records: int, dataset_name: str) -> list[dict[str, Any]]:
+def stream_arxiv_records(target_records: int, dataset_name: str, seed: int) -> pd.DataFrame:
     """Stream CS/AI records from HuggingFace without downloading the full 4GB archive."""
-    print(f"[Dataset] Streaming real arXiv records from HuggingFace: {dataset_name}")
+    print(f"[Stage 1] Streaming real arXiv records from HuggingFace: {dataset_name}")
     ds = load_dataset(dataset_name, split="train", streaming=True)
 
     collected: list[dict[str, Any]] = []
@@ -116,7 +116,6 @@ def stream_arxiv_records(target_records: int, dataset_name: str) -> list[dict[st
         paper_id = str(row.get("id") or "").strip()
         if not paper_id or paper_id in seen_ids:
             continue
-        # Sanitize slash in old arXiv IDs (e.g. cs/0102003) so Firestore doc IDs are valid
         safe_id = paper_id.replace("/", "_")
         seen_ids.add(paper_id)
 
@@ -152,22 +151,31 @@ def stream_arxiv_records(target_records: int, dataset_name: str) -> list[dict[st
         raise RuntimeError(
             f"Only collected {len(collected)} records from {dataset_name}, expected {target_records}."
         )
-    return collected
+
+    rng = np.random.default_rng(seed)
+    indices = rng.permutation(len(collected))
+    shuffled = [collected[int(i)] for i in indices]
+    return pd.DataFrame(shuffled)
 
 
-def compute_embeddings_f32_bytes(
-    records: list[dict[str, Any]],
+def compute_chunked_embeddings(
+    df: pd.DataFrame,
     model_name: str,
     batch_size: int,
+    threads: int,
+    chunk_size: int,
+    cache_dir: Path,
+    chunks_dir: Path,
     skip_real_embedding: bool,
     seed: int,
 ) -> list[bytes]:
-    """Generate 384-dim float32 embeddings packed as 1,536-byte little-endian buffers."""
+    """Compute 384-dim float32 embeddings in resumable chunks with bounded memory."""
+    n = len(df)
     if skip_real_embedding:
-        print("[Embedding] Using deterministic normalized float32 vectors (quick dry-run mode)...")
+        print("[Stage 2] Using deterministic normalized float32 vectors (dry-run mode)...")
         rng = np.random.default_rng(seed)
         out: list[bytes] = []
-        for _ in tqdm(range(len(records)), desc="Generating dry-run vectors", unit="rec"):
+        for _ in tqdm(range(n), desc="Generating dry-run vectors", unit="rec"):
             vec = rng.standard_normal(384).astype("<f4")
             norm = np.linalg.norm(vec)
             if norm > 0:
@@ -175,17 +183,54 @@ def compute_embeddings_f32_bytes(
             out.append(vec.tobytes())
         return out
 
-    print(f"[Embedding] Loading ONNX model: {model_name} (384-dim float32)")
-    embedder = TextEmbedding(model_name=model_name)
-    texts = [f"{r['title']}. {r['abstract'][:400]}" for r in records]
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    chunks_dir.mkdir(parents=True, exist_ok=True)
 
+    print(f"[Stage 2] Loading ONNX model: {model_name} (threads={threads}, batch_size={batch_size})")
+    embedder = TextEmbedding(model_name=model_name, cache_dir=str(cache_dir), threads=threads)
+
+    titles = df["title"].tolist()
+    abstracts = df["abstract"].tolist()
+
+    num_chunks = (n + chunk_size - 1) // chunk_size
+    for c_idx in range(num_chunks):
+        start = c_idx * chunk_size
+        end = min(start + chunk_size, n)
+        chunk_file = chunks_dir / f"chunk_{c_idx:03d}_{start}_{end}.npy"
+
+        if chunk_file.exists():
+            arr = np.load(chunk_file)
+            if arr.shape == (end - start, 384):
+                print(f"  [Chunk {c_idx+1}/{num_chunks}] Resuming cached {chunk_file.name}")
+                continue
+
+        chunk_texts = [f"{titles[i]}. {abstracts[i][:280]}" for i in range(start, end)]
+        vecs = np.empty((end - start, 384), dtype="<f4")
+        t_c = time.perf_counter()
+        with tqdm(
+            total=len(chunk_texts),
+            desc=f"Chunk {c_idx+1}/{num_chunks} ({start:,}-{end:,})",
+            unit="rec",
+        ) as pbar:
+            for j, vec in enumerate(embedder.embed(chunk_texts, batch_size=batch_size)):
+                vecs[j] = np.asarray(vec, dtype="<f4")
+                pbar.update(1)
+        np.save(chunk_file, vecs)
+        dt = time.perf_counter() - t_c
+        print(f"  [Chunk {c_idx+1}/{num_chunks}] Saved {chunk_file.name} in {dt:.1f}s ({len(chunk_texts)/dt:.1f} rec/s)")
+        del vecs, chunk_texts
+        gc.collect()
+
+    print("[Stage 3] Packing all embedding chunks into float32 byte buffers...")
     packed_vectors: list[bytes] = []
-    with tqdm(total=len(texts), desc="Embedding papers (all-MiniLM-L6-v2)", unit="rec") as pbar:
-        for vec in embedder.embed(texts, batch_size=batch_size):
-            arr = np.asarray(vec, dtype="<f4")
-            packed_vectors.append(arr.tobytes())
-            pbar.update(1)
-
+    for c_idx in range(num_chunks):
+        start = c_idx * chunk_size
+        end = min(start + chunk_size, n)
+        chunk_file = chunks_dir / f"chunk_{c_idx:03d}_{start}_{end}.npy"
+        arr = np.load(chunk_file).astype("<f4", copy=False)
+        for row_vec in arr:
+            packed_vectors.append(row_vec.tobytes())
+        del arr
     return packed_vectors
 
 
@@ -205,7 +250,9 @@ def main() -> None:
         default="sentence-transformers/all-MiniLM-L6-v2",
         help="FastEmbed ONNX embedding model",
     )
-    parser.add_argument("--batch-size", type=int, default=256, help="Embedding inference batch size")
+    parser.add_argument("--batch-size", type=int, default=64, help="Embedding inference batch size")
+    parser.add_argument("--threads", type=int, default=4, help="ONNX Runtime CPU threads")
+    parser.add_argument("--chunk-size", type=int, default=10_000, help="Checkpoint chunk size")
     parser.add_argument(
         "--output",
         type=str,
@@ -222,27 +269,37 @@ def main() -> None:
     t0 = time.perf_counter()
     output_path = Path(args.output)
     output_path.parent.mkdir(parents=True, exist_ok=True)
+    meta_path = output_path.with_name(output_path.stem + "_meta.parquet")
 
-    records = stream_arxiv_records(args.records, args.hf_dataset)
+    if meta_path.exists():
+        df = pd.read_parquet(meta_path)
+        if len(df) == args.records:
+            print(f"[Stage 1] Loaded cached metadata checkpoint: {meta_path} ({len(df):,} records)")
+        else:
+            df = stream_arxiv_records(args.records, args.hf_dataset, args.seed)
+            df.to_parquet(meta_path, index=False, compression="snappy")
+    else:
+        df = stream_arxiv_records(args.records, args.hf_dataset, args.seed)
+        df.to_parquet(meta_path, index=False, compression="snappy")
+        print(f"[Stage 1] Saved metadata checkpoint: {meta_path}")
 
-    # Deterministic shuffle so category/year order is uniformly distributed
-    rng = np.random.default_rng(args.seed)
-    indices = rng.permutation(len(records))
-    records = [records[i] for i in indices]
+    cache_dir = output_path.parent / ".fastembed_cache"
+    chunks_dir = output_path.parent / f".emb_chunks_{args.records}"
 
-    embeddings_bytes = compute_embeddings_f32_bytes(
-        records=records,
+    embeddings_bytes = compute_chunked_embeddings(
+        df=df,
         model_name=args.embedding_model,
         batch_size=args.batch_size,
+        threads=args.threads,
+        chunk_size=args.chunk_size,
+        cache_dir=cache_dir,
+        chunks_dir=chunks_dir,
         skip_real_embedding=args.dry_run_vectors,
         seed=args.seed,
     )
 
-    for rec, emb in zip(records, embeddings_bytes):
-        rec["embedding_f32"] = emb
-        rec["embedding_dim"] = 384
-
-    df = pd.DataFrame(records)
+    df["embedding_f32"] = embeddings_bytes
+    df["embedding_dim"] = 384
     df.to_parquet(output_path, index=False, compression="snappy")
 
     file_size_mb = output_path.stat().st_size / (1024 * 1024)

@@ -5,23 +5,23 @@
 #   2) Amazon DynamoDB Local       (Penanggung jawab: Immanuel Alexander Tambunan)
 #   3) Python 3.11 Benchmark Runner (profile: bench)
 #
-# Both database containers receive IDENTICAL CPU (2.0 cores), RAM (4 GB),
-# and JVM heap (-Xms512m -Xmx2048m) limits for fair experimental comparison.
+# Both database containers receive IDENTICAL CPU (2.0 cores), RAM (3.5 GB),
+# JVM heap (-Xms512m -Xmx2560m), and in-memory execution mode for fair
+# experimental parity between DynamoDB Local and Firebase Firestore Emulator.
 # =============================================================================
 
 services:
   dynamodb-local:
     image: amazon/dynamodb-local:2.5.3
     container_name: kel22-dynamodb
-    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath /home/dynamodblocal/data"
+    user: "root"
+    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory"
     ports:
       - "8000:8000"
     environment:
-      JAVA_TOOL_OPTIONS: "-Xms512m -Xmx2048m"
-    volumes:
-      - dynamodb_data:/home/dynamodblocal/data
+      JAVA_TOOL_OPTIONS: "-Xms512m -Xmx2560m"
     cpus: "2.0"
-    mem_limit: "4g"
+    mem_limit: "3584m"
     networks:
       - benchmark-net
     healthcheck:
@@ -39,11 +39,11 @@ services:
       - "8080:8080"   # Firestore Emulator gRPC/REST endpoint
       - "4000:4000"   # Firebase Emulator Suite Web UI
     environment:
-      JAVA_TOOL_OPTIONS: "-Xms512m -Xmx2048m"
+      JAVA_TOOL_OPTIONS: "-Xms512m -Xmx2560m"
     volumes:
       - firestore_data:/app/data
     cpus: "2.0"
-    mem_limit: "4g"
+    mem_limit: "3584m"
     networks:
       - benchmark-net
     healthcheck:
@@ -62,6 +62,7 @@ services:
       - dynamodb-local
       - firestore-emulator
     environment:
+      PYTHONUNBUFFERED: "1"
       DYNAMODB_ENDPOINT: "http://dynamodb-local:8000"
       AWS_ACCESS_KEY_ID: "dummy"
       AWS_SECRET_ACCESS_KEY: "dummy"

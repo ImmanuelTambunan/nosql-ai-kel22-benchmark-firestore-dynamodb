@@ -1,9 +1,12 @@
-# Dataset files (too large for Git — generated/downloaded via script)
+# Dataset files & embedding caches (too large for Git — generated via script)
 data/*.json
 data/*.jsonl
 data/*.parquet
 data/*.csv
 data/*.npy
+data/.fastembed_cache/
+data/.emb_chunks_*/
+data/.pydeps/
 !data/.gitkeep
 
 # Python

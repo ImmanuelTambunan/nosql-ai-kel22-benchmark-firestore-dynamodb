@@ -11,6 +11,7 @@ from decimal import Decimal
 
 import boto3
 from botocore.exceptions import ClientError
+from google.auth.credentials import AnonymousCredentials
 from google.cloud import firestore
 
 
@@ -76,7 +77,7 @@ def test_firestore() -> None:
     os.environ["FIRESTORE_EMULATOR_HOST"] = host
     print(f"[Firestore] Connecting to {host} (project={project_id}) ...")
 
-    client = firestore.Client(project=project_id)
+    client = firestore.Client(project=project_id, credentials=AnonymousCredentials())
     doc_ref = client.collection("smoke_test_arxiv").document("2401.00001")
 
     t0 = time.perf_counter()

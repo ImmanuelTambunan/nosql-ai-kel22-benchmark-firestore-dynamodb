@@ -23,6 +23,7 @@ from typing import Any
 
 import pandas as pd
 import requests
+from google.auth.credentials import AnonymousCredentials
 from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 from tqdm import tqdm
@@ -44,14 +45,15 @@ def make_client() -> tuple[firestore.Client, str, str]:
     host = os.getenv("FIRESTORE_EMULATOR_HOST", "localhost:8080")
     project_id = os.getenv("FIRESTORE_PROJECT_ID", "demo-kel22-benchmark")
     os.environ["FIRESTORE_EMULATOR_HOST"] = host
-    client = firestore.Client(project=project_id)
+    client = firestore.Client(project=project_id, credentials=AnonymousCredentials())
     return client, host, project_id
 
 
 def reset_emulator(host: str, project_id: str) -> None:
     """Clear all documents from Firestore Emulator cleanly before each run."""
     url = f"http://{host}/emulator/v1/projects/{project_id}/databases/(default)/documents"
-    resp = requests.delete(url, timeout=60)
+    print("[Firestore] Clearing emulator state...")
+    resp = requests.delete(url, timeout=180)
     resp.raise_for_status()
 
 
@@ -101,11 +103,25 @@ def run_bulk_insert(
             batch_latencies.append(fut.result())
     wall_sec = time.perf_counter() - t_wall0
 
-    # Estimate raw serialized byte footprint (fair comparison alongside docker stats RAM)
-    approx_payload_bytes = sum(
-        len(pid) + len(d["title"]) + len(d["abstract"]) + len(d["embedding_f32"]) + 200
-        for pid, d in docs
-    )
+    # Compute exact raw payload size + official Firestore document storage estimate
+    # (doc path + 32 B overhead + UTF-8 field names/values + array/bytes payload)
+    exact_doc_storage_bytes = 0
+    for pid, d in docs:
+        doc_path_bytes = len("arxiv_papers") + 1 + len(pid.encode("utf-8")) + 1 + 16
+        fields_bytes = (
+            len("paper_id") + 1 + len(pid.encode("utf-8")) + 1
+            + len("title") + 1 + len(d["title"].encode("utf-8")) + 1
+            + len("abstract") + 1 + len(d["abstract"].encode("utf-8")) + 1
+            + len("authors") + 1 + sum(len(a.encode("utf-8")) + 1 for a in d["authors"])
+            + len("primary_category") + 1 + len(d["primary_category"].encode("utf-8")) + 1
+            + len("categories") + 1 + sum(len(c.encode("utf-8")) + 1 for c in d["categories"])
+            + len("year") + 1 + 8
+            + len("version_count") + 1 + 8
+            + len("abstract_len") + 1 + 8
+            + len("embedding_dim") + 1 + 8
+            + len("embedding_f32") + 1 + len(d["embedding_f32"])
+        )
+        exact_doc_storage_bytes += doc_path_bytes + fields_bytes + 32
     stats = summarize_latencies(
         operation="bulk_insert",
         latencies_ms=batch_latencies,
@@ -114,7 +130,7 @@ def run_bulk_insert(
         extra={
             "batch_size": batch_size,
             "num_batches": len(batches),
-            "approx_raw_payload_bytes": int(approx_payload_bytes),
+            "estimated_firestore_doc_storage_bytes": int(exact_doc_storage_bytes),
         },
     )
     return stats, batch_latencies

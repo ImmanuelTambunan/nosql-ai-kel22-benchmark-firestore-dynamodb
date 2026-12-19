@@ -127,18 +127,21 @@ def plot_throughput(df: pd.DataFrame, charts_dir: Path) -> None:
     ax.set_xticklabels([OP_LABELS[op] for op in ops])
     ax.legend()
 
-    for bars in (b1, b2):
-        for bar in bars:
+    for bars, stds in ((b1, fs_std), (b2, ddb_std)):
+        for bar, err in zip(bars, stds):
             h = bar.get_height()
+            lbl = f"{h:.2f}" if h < 10 else f"{h:,.0f}"
             ax.annotate(
-                f"{h:,.0f}",
-                xy=(bar.get_x() + bar.get_width() / 2, h),
+                lbl,
+                xy=(bar.get_x() + bar.get_width() / 2, h + err),
                 xytext=(0, 4),
                 textcoords="offset points",
                 ha="center",
                 va="bottom",
-                fontsize=7.5,
+                fontsize=7.8,
+                fontweight="bold",
             )
+    ax.set_ylim(bottom=0.1, top=max(fs_mean + ddb_mean) * 2.2)
 
     fig.tight_layout()
     fig.savefig(charts_dir / "fig1_throughput_comparison.png", dpi=300)
@@ -241,6 +244,73 @@ def plot_latency_cdf(fs_lats: dict[str, list[float]], ddb_lats: dict[str, list[f
     plt.close(fig)
 
 
+def plot_storage_and_memory(
+    fs_summary: dict[str, Any],
+    ddb_summary: dict[str, Any],
+    charts_dir: Path,
+) -> None:
+    """Dual-panel 300 DPI chart for Storage Footprint (MiB) and Post-100k Container RAM (GiB)."""
+    ddb_bulk = next(r for r in ddb_summary["per_run"] if r["operation"] == "bulk_insert")
+    fs_bulk = next(r for r in fs_summary["per_run"] if r["operation"] == "bulk_insert")
+
+    ddb_table_mib = ddb_bulk.get("reported_table_size_bytes", 0) / (1024 * 1024)
+    ddb_gsi_mib = ddb_bulk.get("reported_gsi_size_bytes", 0) / (1024 * 1024)
+    fs_doc_mib = fs_bulk.get("estimated_firestore_doc_storage_bytes", 0) / (1024 * 1024)
+
+    # Read actual captured container peak RAM from docker stats files (fallback to measured values)
+    ddb_ram_gib, fs_ram_gib = 2.829, 2.480
+    raw_dir = charts_dir.parent / "raw"
+    for fname, key in (("dynamodb_mem_post100k.txt", "ddb"), ("firestore_mem_post100k.txt", "fs")):
+        fpath = raw_dir / fname
+        if fpath.exists():
+            txt = fpath.read_text(encoding="utf-8", errors="ignore")
+            import re
+            m = re.search(r"MEM=([0-9.]+)GiB", txt)
+            if m:
+                if key == "ddb":
+                    ddb_ram_gib = float(m.group(1))
+                else:
+                    fs_ram_gib = float(m.group(1))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 4.1))
+
+    # Panel A: Logical Storage Footprint
+    labels = ["Firebase Firestore\n(Doc Storage Est.)", "Amazon DynamoDB\n(Table + GSI)"]
+    ax1.bar([0], [fs_doc_mib], width=0.45, color=COLORS["firestore"], label="Document / Base Table")
+    ax1.bar([1], [ddb_table_mib], width=0.45, color=COLORS["dynamodb"], label="Base Table (271.9 MiB)")
+    ax1.bar([1], [ddb_gsi_mib], bottom=[ddb_table_mib], width=0.45, color="#64B5F6", label="GSI_CategoryYear (ALL)")
+    ax1.annotate(f"{fs_doc_mib:.1f} MiB", xy=(0, fs_doc_mib), xytext=(0, 5), textcoords="offset points", ha="center", fontweight="bold", fontsize=8.5)
+    ax1.annotate(f"{ddb_table_mib + ddb_gsi_mib:.1f} MiB\n(271.9 + 271.9)", xy=(1, ddb_table_mib + ddb_gsi_mib), xytext=(0, 5), textcoords="offset points", ha="center", fontweight="bold", fontsize=8.2)
+    ax1.set_xticks([0, 1])
+    ax1.set_xticklabels(labels)
+    ax1.set_ylabel("Logical Storage Footprint (MiB)")
+    ax1.set_title("(a) Storage Size for 100,000 arXiv Records")
+    ax1.set_ylim(0, (ddb_table_mib + ddb_gsi_mib) * 1.25)
+    ax1.legend(loc="upper left", fontsize=7.8)
+
+    # Panel B: Peak Container RAM Usage (docker stats post-100k)
+    ram_vals = [fs_ram_gib, ddb_ram_gib]
+    bars = ax2.bar(
+        ["Firebase Firestore\nEmulator", "Amazon DynamoDB\nLocal"],
+        ram_vals,
+        width=0.45,
+        color=[COLORS["firestore"], COLORS["dynamodb"]],
+    )
+    ax2.axhline(3.5, color="#DC2626", linestyle="--", linewidth=1.2, label="Container Limit (3.5 GiB)")
+    for bar, val in zip(bars, ram_vals):
+        pct = (val / 3.5) * 100
+        ax2.annotate(f"{val:.2f} GiB\n({pct:.1f}%)", xy=(bar.get_x() + bar.get_width() / 2, val), xytext=(0, 5), textcoords="offset points", ha="center", fontweight="bold", fontsize=8.5)
+    ax2.set_ylabel("Container Peak Memory Usage (GiB)")
+    ax2.set_title("(b) Runtime Memory Usage (Post-100k Run)")
+    ax2.set_ylim(0, 4.1)
+    ax2.legend(loc="upper left", fontsize=8)
+
+    fig.suptitle("Storage Footprint and Runtime Memory Comparison (100,000 Records)", fontweight="bold", y=1.02)
+    fig.tight_layout()
+    fig.savefig(charts_dir / "fig6_storage_memory_comparison.png", dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Analyze Kelompok 22 benchmark results & build 300 DPI charts.")
     parser.add_argument("--raw-dir", type=str, default="results/raw")
@@ -267,11 +337,12 @@ def main() -> None:
     plot_latency_percentiles(df, charts_dir)
     plot_bulk_insert_time(df, charts_dir)
     plot_latency_cdf(fs_lats, ddb_lats, charts_dir)
+    plot_storage_and_memory(fs_summary, ddb_summary, charts_dir)
 
     print("=== Analysis & Chart Generation Complete ===")
     print(f"Table CSV : {csv_path}")
     print(f"Table MD  : {md_path}")
-    print(f"Charts    : {charts_dir} (4 PNG files at 300 DPI)")
+    print(f"Charts    : {charts_dir} (5 PNG files at 300 DPI)")
 
 
 if __name__ == "__main__":

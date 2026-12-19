@@ -206,10 +206,10 @@ def main() -> None:
 
     # Arrows
     draw_arrow(ax, 0.22, 0.53, 0.30, 0.53, "Prompts /\nResponses")
-    draw_arrow(ax, 0.125, 0.63, 0.60, 0.76, "Real-time onSnapshot & Offline Sync", rad=-0.16)
-    draw_arrow(ax, 0.53, 0.59, 0.62, 0.74, "Metadata &\nTeam Notes")
+    draw_arrow(ax, 0.125, 0.63, 0.60, 0.78, "Real-time onSnapshot & Offline Sync", rad=-0.16)
+    draw_arrow(ax, 0.53, 0.59, 0.62, 0.74, "Metadata &\nNotes")
     draw_arrow(ax, 0.53, 0.53, 0.62, 0.52, "Features /\nCache")
-    draw_arrow(ax, 0.53, 0.47, 0.62, 0.41, "Checkpoints /\nLogs")
+    draw_arrow(ax, 0.53, 0.46, 0.62, 0.405, "State &\nLogs")
     draw_arrow(ax, 0.45, 0.41, 0.62, 0.20, "ANN Retrieval &\nCitation Graph", rad=0.14)
 
     fig.tight_layout()

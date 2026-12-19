@@ -153,6 +153,9 @@ def run_bulk_insert(
     wall_sec = time.perf_counter() - t_wall0
 
     desc = client.describe_table(TableName=TABLE_NAME)["Table"]
+    gsi_list = desc.get("GlobalSecondaryIndexes", [])
+    gsi_size = sum(int(g.get("IndexSizeBytes", 0)) for g in gsi_list)
+    table_size = int(desc.get("TableSizeBytes", 0))
     stats = summarize_latencies(
         operation="bulk_insert",
         latencies_ms=batch_latencies,
@@ -161,7 +164,9 @@ def run_bulk_insert(
         extra={
             "batch_size": batch_size,
             "num_batches": len(batches),
-            "reported_table_size_bytes": int(desc.get("TableSizeBytes", 0)),
+            "reported_table_size_bytes": table_size,
+            "reported_gsi_size_bytes": gsi_size,
+            "reported_total_storage_bytes": table_size + gsi_size,
             "reported_item_count": int(desc.get("ItemCount", 0)),
         },
     )
