@@ -61,17 +61,37 @@ nosql-ai-kel22-benchmark-firestore-dynamodb/
 
 ## Kontrol Keadilan Eksperimen (*Fair Benchmark Setup*)
 
-Baik Firebase Firestore maupun Amazon DynamoDB merupakan *proprietary managed cloud database*. Untuk menjamin perbandingan yang adil, transparan, dan dapat direproduksi pada mesin yang sama sesuai ketentuan modul, eksperimen lokal dijalankan menggunakan **official emulator/local runtime** di dalam Docker dengan batas sumber daya yang **identik**:
+Baik Firebase Firestore maupun Amazon DynamoDB merupakan *proprietary managed cloud database*. Untuk menjamin perbandingan yang adil, transparan, dan dapat direproduksi pada mesin yang sama sesuai ketentuan modul, eksperimen lokal dijalankan secara **sekuensial terisolasi** menggunakan **official emulator/local runtime** di dalam Docker dengan batas sumber daya dan mode eksekusi (*in-memory parity*) yang **identik**:
 
 | Parameter | Firebase Firestore Emulator | Amazon DynamoDB Local |
 | :--- | :--- | :--- |
-| Image / Runtime | `eclipse-temurin:21-jre` + `firebase-tools@13.29.1` | `amazon/dynamodb-local:2.5.3` |
+| Image / Runtime | `eclipse-temurin:21-jre` + `firebase-tools@13.29.1` | `amazon/dynamodb-local:2.5.3` (`-sharedDb -inMemory`) |
 | CPU Limit | `2.0` vCPU | `2.0` vCPU |
-| Memory Limit | `4 GB` | `4 GB` |
-| JVM Heap | `-Xms512m -Xmx2048m` | `-Xms512m -Xmx2048m` |
+| Memory Limit | `3.5 GiB` (`3584m`) | `3.5 GiB` (`3584m`) |
+| JVM Heap | `-Xms512m -Xmx2560m` | `-Xms512m -Xmx2560m` |
 | Port | `8080` (API), `4000` (Emulator UI) | `8000` (API) |
 
-> *Catatan Kritis*: Perbedaan karakteristik antara emulator lokal dan arsitektur *managed cloud* produksi di literatur (Bell et al., 2026; Elhemali et al., 2022) akan dibahas secara mendalam pada bagian Diskusi di Laporan dan Paper.
+## Ringkasan Hasil Benchmark Resmi (100.000 Record arXiv, 3× Pengulangan)
+
+Diukur pada host **AMD Ryzen 7 7435HS (8C/16T), 15,82 GB RAM, Windows 11 + WSL2, Docker 29.10.2**:
+
+| Operasi | Basis Data | Ops/Run | Wall Time (s) | Throughput (ops/s) | Mean Lat. (ms) | p95 (ms) | p99 (ms) |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `bulk_insert` | Firebase Firestore | 100.000 | 21,23 ± 0,81 | 4.715,75 ± 179,35 | 673,83 ± 25,76 | 1006,19 | 1406,18 |
+| `bulk_insert` | Amazon DynamoDB | 100.000 | 30,67 ± 3,72 | 3.293,13 ± 401,02 | 61,20 ± 7,44 | 102,43 | 132,47 |
+| `read_by_key` | Firebase Firestore | 5.000 | 8,05 ± 1,11 | 629,18 ± 88,88 | 1,60 ± 0,22 | 2,38 | 2,95 |
+| `read_by_key` | Amazon DynamoDB | 5.000 | 8,71 ± 1,49 | 584,39 ± 90,89 | 1,74 ± 0,30 | 2,67 | 3,64 |
+| `filter_query` | Firebase Firestore | 200 | 250,12 ± 12,77 | 0,80 ± 0,04 | 1250,48 ± 63,82 | 1361,88 | 1458,93 |
+| `filter_query` | Amazon DynamoDB | 200 | 3,28 ± 0,24 | 61,11 ± 4,54 | 16,39 ± 1,18 | 18,19 | 24,75 |
+| `aggregation_count` | Firebase Firestore | 50 | 60,55 ± 5,07 | 0,83 ± 0,07 | 1210,79 ± 101,42 | 1355,43 | 1400,39 |
+| `aggregation_count` | Amazon DynamoDB | 50 | 193,91 ± 13,30 | 0,26 ± 0,02 | 3878,10 ± 265,93 | 13643,00 | 13901,82 |
+| `partial_update` | Firebase Firestore | 5.000 | 6,96 ± 1,78 | 746,57 ± 167,97 | 1,39 ± 0,35 | 2,08 | 2,59 |
+| `partial_update` | Amazon DynamoDB | 5.000 | 9,69 ± 1,59 | 526,21 ± 91,35 | 1,93 ± 0,32 | 2,68 | 3,34 |
+
+- **Penyimpanan & Memori Pasca-100k:** DynamoDB `543,75 MiB` (tabel `271,87 MiB` + GSI `271,87 MiB`), RAM puncak `2,83 GiB / 3,5 GiB (80,8%)`; Firestore estimasi dokumen `279,02 MiB`, RAM puncak `2,48 GiB / 3,5 GiB (70,9%)`.
+- **Verifikasi Kebenaran Lintas DB:** `5.000/5.000` *point lookups*, `20.000` dokumen *filter query*, dan total `484.816` pada 50 kueri `COUNT` identik 100% di keenam run.
+
+> *Catatan Kritis*: Perbedaan karakteristik antara emulator lokal dan arsitektur *managed cloud* produksi di literatur (Bell et al., 2026; Elhemali et al., 2022) dibahas mendalam pada Laporan dan Paper JICSA.
 
 ---
 
