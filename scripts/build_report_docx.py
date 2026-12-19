@@ -339,6 +339,7 @@ def load_json(path: Path) -> dict[str, Any]:
 def build_report(repo_root: Path, out_path: Path) -> None:
     raw_dir = repo_root / "results" / "raw"
     charts_dir = repo_root / "results" / "charts"
+    ss_dir = repo_root / "docs" / "screenshots"
 
     ddb = load_json(raw_dir / "dynamodb_summary.json")
     fs = load_json(raw_dir / "firestore_summary.json")
@@ -678,7 +679,32 @@ def build_report(repo_root: Path, out_path: Path) -> None:
     add_code_block(doc, "Listing 2. Bukti Verifikasi Konektivitas (Smoke Test) dan Pengukuran Memori Container Pasca-100k", smoke_log)
     add_body(
         doc,
-        "Validasi kebenaran data lintas basis data menunjukkan kesamaan absolut pada keenam eksekusi (3 run DynamoDB + 3 run Firestore): seluruh 5.000/5.000 operasi read_by_key menemukan dokumen target, 200 kueri filter mengembalikan tepat 20.000 dokumen, dan total penjumlahan 50 kueri aggregation_count menghasilkan angka eksak 484.816 pada kedua basis data. (Catatan: tangkapan layar antarmuka Docker Desktop dan terminal pengujian tambahan juga dapat dilampirkan langsung pada versi final setelah peninjauan tim)."
+        "Validasi kebenaran data lintas basis data menunjukkan kesamaan absolut pada keenam eksekusi (3 run DynamoDB + 3 run Firestore): seluruh 5.000/5.000 operasi read_by_key menemukan dokumen target, 200 kueri filter mengembalikan tepat 20.000 dokumen, dan total penjumlahan 50 kueri aggregation_count menghasilkan angka eksak 484.816 pada kedua basis data. Bukti visual lingkungan pengujian, verifikasi CRUD, inspeksi dokumen pada antarmuka Firebase Emulator, serta pengelolaan 24 referensi pada Mendeley ditunjukkan pada Gambar 1 hingga Gambar 4."
+    )
+
+    add_figure(
+        doc,
+        ss_dir / "ss1_docker_desktop_containers.png",
+        "Gambar 1. Tangkapan Layar Docker Desktop Menampilkan Lingkungan Container Kelompok 22 Berjalan Aktif (Running 2/2).",
+        width_inches=6.0,
+    )
+    add_figure(
+        doc,
+        ss_dir / "ss2_powershell_smoke_test.png",
+        "Gambar 2. Tangkapan Layar PowerShell Menampilkan Status Healthy pada docker compose ps dan Keberhasilan Smoke Test CRUD Kedua Basis Data.",
+        width_inches=6.0,
+    )
+    add_figure(
+        doc,
+        ss_dir / "ss3_firestore_emulator_ui.png",
+        "Gambar 3. Tangkapan Layar Firebase Emulator Suite UI (localhost:4000/firestore) Menampilkan Koleksi arxiv_papers dan Struktur Dokumen Semi-Terstruktur.",
+        width_inches=6.0,
+    )
+    add_figure(
+        doc,
+        ss_dir / "ss4_mendeley_library_24refs.png",
+        "Gambar 4. Tangkapan Layar Mendeley Desktop Menampilkan 24 Referensi Ilmiah Terverifikasi (APA 7th Edition) yang Dikelola dari Berkas all_references.ris.",
+        width_inches=6.0,
     )
 
     add_h2(doc, "4.5 Hasil Mentah (3× Pengulangan) dan Hasil Olahan (Tabel & Grafik 300 DPI)")
@@ -750,31 +776,31 @@ def build_report(repo_root: Path, out_path: Path) -> None:
     add_figure(
         doc,
         charts_dir / "fig1_throughput_comparison.png",
-        "Gambar 1. Perbandingan Throughput (Skala Logaritmik) antara Firebase Firestore Emulator dan Amazon DynamoDB Local pada Lima Operasi Benchmark (Rata-Rata ± SD, 3 Run).",
+        "Gambar 5. Perbandingan Throughput (Skala Logaritmik) antara Firebase Firestore Emulator dan Amazon DynamoDB Local pada Lima Operasi Benchmark (Rata-Rata ± SD, 3 Run).",
         width_inches=6.2,
     )
     add_figure(
         doc,
         charts_dir / "fig2_latency_percentiles.png",
-        "Gambar 2. Perbandingan Latensi Mean, p95, dan p99 (ms) pada Operasi Read by Key, Filter Query, Aggregation COUNT, dan Partial Update.",
+        "Gambar 6. Perbandingan Latensi Mean, p95, dan p99 (ms) pada Operasi Read by Key, Filter Query, Aggregation COUNT, dan Partial Update.",
         width_inches=6.2,
     )
     add_figure(
         doc,
         charts_dir / "fig3_bulk_insert_time.png",
-        "Gambar 3. Total Waktu Insert Massal (Bulk Load) untuk 100.000 Record arXiv + 384-Dim Embedding (Lebih Rendah Lebih Baik).",
+        "Gambar 7. Total Waktu Insert Massal (Bulk Load) untuk 100.000 Record arXiv + 384-Dim Embedding (Lebih Rendah Lebih Baik).",
         width_inches=4.9,
     )
     add_figure(
         doc,
         charts_dir / "fig4_latency_cdf.png",
-        "Gambar 4. Kurva Distribusi Kumulatif (CDF) Latensi Run Terakhir yang Memperlihatkan Profil Tail-Latency p95 dan p99.",
+        "Gambar 8. Kurva Distribusi Kumulatif (CDF) Latensi Run Terakhir yang Memperlihatkan Profil Tail-Latency p95 dan p99.",
         width_inches=6.2,
     )
     add_figure(
         doc,
         charts_dir / "fig6_storage_memory_comparison.png",
-        "Gambar 5. Perbandingan Ukuran Penyimpanan Logis (MiB) dan Penggunaan Memori Puncak Container (GiB) Pasca-Pemuatan 100.000 Record.",
+        "Gambar 9. Perbandingan Ukuran Penyimpanan Logis (MiB) dan Penggunaan Memori Puncak Container (GiB) Pasca-Pemuatan 100.000 Record.",
         width_inches=6.1,
     )
 
@@ -869,12 +895,12 @@ def build_report(repo_root: Path, out_path: Path) -> None:
     add_figure(
         doc,
         charts_dir / "fig5_hybrid_ai_architecture.png",
-        "Gambar 6. Arsitektur Polyglot Persistence yang Direkomendasikan untuk Studi Kasus Real-Time Collaborative AI Research Copilot.",
+        "Gambar 10. Arsitektur Polyglot Persistence yang Direkomendasikan untuk Studi Kasus Real-Time Collaborative AI Research Copilot.",
         width_inches=6.2,
     )
     add_body(
         doc,
-        "Dalam arsitektur pada Gambar 6, setiap penyimpanan menempati peran yang paling sesuai dengan kekuatan arsitekturalnya: (1) Firebase Firestore mengelola ruang kerja kolaboratif, sinkronisasi chat agen via onSnapshot, dukungan baca offline, katalog metadata semi-terstruktur, dan pencarian vektor untuk koleksi pribadi tim; (2) Amazon DynamoDB melayani Online Feature Store profil peneliti serta semantic inference cache berlatensi <5 ms, menyimpan checkpoint eksekusi multi-agent ber-TTL 24 jam, dan menyerap log token/latensi LLM ber-TTL 30 hari menuju pipeline monitoring melalui DynamoDB Streams; serta (3) komponen spesialis pendamping menutup keterbatasan keduanya—Qdrant/Milvus mengindeks HNSW ratusan ribu potongan teks arXiv untuk recall tinggi (Pan, Wang, & Li, 2024), Neo4j mengeksekusi penelusuran graf sitasi multi-hop GraphRAG (Peng et al., 2026), dan S3/GCS menyimpan berkas PDF penuh di luar batas 400 KB/1 MiB."
+        "Dalam arsitektur pada Gambar 10, setiap penyimpanan menempati peran yang paling sesuai dengan kekuatan arsitekturalnya: (1) Firebase Firestore mengelola ruang kerja kolaboratif, sinkronisasi chat agen via onSnapshot, dukungan baca offline, katalog metadata semi-terstruktur, dan pencarian vektor untuk koleksi pribadi tim; (2) Amazon DynamoDB melayani Online Feature Store profil peneliti serta semantic inference cache berlatensi <5 ms, menyimpan checkpoint eksekusi multi-agent ber-TTL 24 jam, dan menyerap log token/latensi LLM ber-TTL 30 hari menuju pipeline monitoring melalui DynamoDB Streams; serta (3) komponen spesialis pendamping menutup keterbatasan keduanya—Qdrant/Milvus mengindeks HNSW ratusan ribu potongan teks arXiv untuk recall tinggi (Pan, Wang, & Li, 2024), Neo4j mengeksekusi penelusuran graf sitasi multi-hop GraphRAG (Peng et al., 2026), dan S3/GCS menyimpan berkas PDF penuh di luar batas 400 KB/1 MiB."
     )
 
     # =========================================================================
@@ -924,7 +950,7 @@ def build_report(repo_root: Path, out_path: Path) -> None:
         "Sesuai ketentuan integritas akademik mata kuliah 12S3102 Basis Data Lanjut, Kelompok 22 menyatakan secara transparan bahwa kami memanfaatkan bantuan alat AI generatif (Antigravity / model Gemini) selama pengerjaan proyek ini dengan batasan berikut:"
     )
     add_bullet(doc, "Digunakan untuk membantu memperdalam pemahaman konsep arsitektur terdistribusi (Paxos, Spanner, B-tree/LSM, CAP/PACELC), membantu penulisan serta debugging skrip Python/Docker eksperimen (prepare_dataset.py, benchmark_dynamodb.py, benchmark_firestore.py, analyze_results.py), merancang struktur kerangka dokumen, dan memperbaiki tata bahasa akademik Bahasa Indonesia maupun Bahasa Inggris.", bold_prefix="Bagian yang Dibantu: ")
-    add_bullet(doc, "Seluruh 24 referensi ilmiah diverifikasi langsung judul, penulis, jurnal, tahun, dan tautan DOI/URL resminya melalui pencarian literatur serta diimpor ke Mendeley Reference Manager. Seluruh angka performansi (Tabel 5–7 dan Gambar 1–5) dihasilkan sepenuhnya dari eksekusi eksperimen nyata terhadap 100.000 publikasi arXiv pada mesin lokal kami tanpa rekayasa data. Kedua anggota meninjau ulang, mengedit, dan bertanggung jawab penuh atas keseluruhan isi Laporan, Paper JICSA, serta kode sumber di repositori GitHub.", bold_prefix="Proses Pemeriksaan dan Validasi oleh Tim: ")
+    add_bullet(doc, "Seluruh 24 referensi ilmiah diverifikasi langsung judul, penulis, jurnal, tahun, dan tautan DOI/URL resminya melalui pencarian literatur serta diimpor ke Mendeley Reference Manager. Seluruh angka performansi (Tabel 5–7 dan Gambar 5–9) dihasilkan sepenuhnya dari eksekusi eksperimen nyata terhadap 100.000 publikasi arXiv pada mesin lokal kami tanpa rekayasa data. Kedua anggota meninjau ulang, mengedit, dan bertanggung jawab penuh atas keseluruhan isi Laporan, Paper JICSA, serta kode sumber di repositori GitHub.", bold_prefix="Proses Pemeriksaan dan Validasi oleh Tim: ")
 
     # =========================================================================
     # DAFTAR PUSTAKA (APA 7TH — 24 REFERENSI TERVERIFIKASI)
@@ -976,6 +1002,7 @@ def build_report(repo_root: Path, out_path: Path) -> None:
             ["scripts/benchmark_firestore.py", "Suite pengujian 5 operasi × 3 run untuk Firebase Firestore Emulator (penanggung jawab: Choqy Pananda Sirait)."],
             ["scripts/analyze_results.py & generate_architecture_diagram.py", "Generator tabel komparatif CSV/MD serta 6 grafik publikasi resolusi 300 DPI."],
             ["results/raw/ & results/charts/", "Seluruh data mentah 3× pengulangan (CSV/JSON), dataset_summary.json, environment_specs.json, dan 6 grafik PNG 300 DPI."],
+            ["docs/screenshots/", "Empat tangkapan layar bukti asli: Docker Desktop, PowerShell smoke test, Firebase Emulator UI, dan pustaka Mendeley 24 referensi."],
             ["references/all_references.ris & .bib", "24 referensi ilmiah terverifikasi (91,7% jurnal 2021–2026) siap impor ke Mendeley Reference Manager."],
         ],
         col_widths_cm=[5.2, 10.8],
