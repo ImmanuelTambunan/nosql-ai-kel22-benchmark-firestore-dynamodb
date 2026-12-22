@@ -1,6 +1,6 @@
 TY  - JOUR
-AU  - Ahmed, Javed
-AU  - Karpenko, Alexander
+AU  - Ahmed, Jaafar
+AU  - Karpenko, Andrii
 AU  - Tarasyuk, Olga
 AU  - Gorbenko, Anatoliy
 AU  - Sheikh-Akbari, Akbar
@@ -11,6 +11,15 @@ IS  - 2
 SP  - 171
 EP  - 179
 DO  - 10.32620/reks.2023.2.14
+ER  -
+
+TY  - ELEC
+AU  - Amazon Web Services
+TI  - Amazon DynamoDB now supports native vector search
+T2  - AWS What's New
+PY  - 2026
+DA  - 2026/08/05
+UR  - https://aws.amazon.com/about-aws/whats-new/2026/08/amazon-dynamodb-vector-search/
 ER  -
 
 TY  - JOUR
@@ -55,6 +64,16 @@ IS  - 12
 SP  - 4130
 EP  - 4142
 DO  - 10.14778/3827998.3828021
+ER  -
+
+TY  - BLOG
+AU  - Chen, Morgan
+AU  - Nguyen, Minh
+TI  - Firestore levels up: Bringing the power of search and JOINs to NoSQL
+T2  - Firebase Blog
+PY  - 2026
+DA  - 2026/04/27
+UR  - https://firebase.blog/posts/2026/04/firestore-pipelines-ga/
 ER  -
 
 TY  - JOUR
@@ -188,7 +207,7 @@ DO  - 10.1016/j.bdr.2023.100368
 ER  -
 
 TY  - JOUR
-AU  - Kot, Sebastian
+AU  - Kot, Sylwester
 AU  - Smołka, Jakub
 TI  - A Performance Analysis of a Cloud Database on Mobile Devices
 JO  - Journal of Computer Sciences Institute
@@ -327,7 +346,11 @@ DO  - 10.1145/3777378
 ER  -
 
 TY  - JOUR
-AU  - Semma, Bahtiar
+AU  - Semma, Andi Bahtiar
+AU  - Ali, Mukti
+AU  - Saerozi, Muh
+AU  - Mansur
+AU  - Kusrini
 TI  - Cloud Computing: Google Firebase Firestore Optimization Analysis
 JO  - Indonesian Journal of Electrical Engineering and Computer Science
 PY  - 2023

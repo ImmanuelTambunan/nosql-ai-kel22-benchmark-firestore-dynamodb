@@ -17,7 +17,11 @@ DO  - 10.14778/3827998.3828021
 ER  -
 
 TY  - JOUR
-AU  - Semma, Bahtiar
+AU  - Semma, Andi Bahtiar
+AU  - Ali, Mukti
+AU  - Saerozi, Muh
+AU  - Mansur
+AU  - Kusrini
 TI  - Cloud computing: Google Firebase Firestore optimization analysis
 JO  - Indonesian Journal of Electrical Engineering and Computer Science
 PY  - 2023
@@ -29,7 +33,7 @@ DO  - 10.11591/ijeecs.v29.i3.pp1719-1728
 ER  -
 
 TY  - JOUR
-AU  - Kot, Sebastian
+AU  - Kot, Sylwester
 AU  - Smołka, Jakub
 TI  - A performance analysis of a cloud database on mobile devices
 JO  - Journal of Computer Sciences Institute
