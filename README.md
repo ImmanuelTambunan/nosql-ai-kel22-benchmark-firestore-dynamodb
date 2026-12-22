@@ -43,15 +43,21 @@ nosql-ai-kel22-benchmark-firestore-dynamodb/
 │   ├── benchmark_common.py         # Utilitas workload deterministik, statistik p50/p95/p99, & agregasi
 │   ├── benchmark_dynamodb.py       # Benchmark 4 operasi + agregasi Amazon DynamoDB (Immanuel)
 │   ├── benchmark_firestore.py      # Benchmark 4 operasi + agregasi Firebase Firestore (Choqy)
-│   ├── analyze_results.py          # Generator tabel komparatif & 4 grafik publikasi 300 DPI
+│   ├── analyze_results.py          # Generator tabel komparatif & grafik publikasi 300 DPI
 │   ├── run_all.py                  # Orkestrator sekuensial seluruh eksperimen (fair non-competing runs)
-│   └── collect_env_specs.ps1       # Pengambil snapshot CPU, RAM, OS, Docker stats, & ukuran disk
+│   ├── collect_env_specs.ps1       # Pengambil snapshot CPU, RAM, OS, Docker stats, & ukuran disk
+│   ├── run_v2.ps1                  # Orkestrator benchmark v2: restart container, isolasi, memory.peak
+│   ├── benchmark_v2.py             # Satu varian x satu blok (GSI ALL/KEYS_ONLY/tanpa GSI, batch 25/400)
+│   ├── analyze_v2.py               # Rasio berpasangan + CI 95%, COUNT per kategori, data + indeks
+│   └── analyze_count_v1.py         # Analisis ulang COUNT per kategori dari data v1
 ├── references/
-│   ├── week1_references.bib        # 14 referensi terverifikasi (BibTeX untuk Mendeley)
-│   └── week1_references.ris        # 14 referensi terverifikasi (RIS untuk Mendeley)
+│   ├── all_references.bib / .ris   # 24 referensi (BibTeX dan RIS untuk Mendeley)
+│   └── week1_references.bib / .ris # 14 referensi awal (Minggu 1)
 ├── data/                           # Lokasi dataset Parquet lokal (diabaikan Git)
 ├── results/
-│   ├── raw/                        # Output CSV/JSON mentah (3x pengulangan + environment_specs.json)
+│   ├── raw/                        # Output v1: CSV/JSON mentah (3x pengulangan + environment_specs.json)
+│   ├── v1_count_per_kategori/      # Analisis ulang COUNT v1 menurut ukuran kategori
+│   ├── v2/                         # Output benchmark v2 (raw/ dan summary/)
 │   └── charts/                     # Grafik hasil olahan (300 DPI PNG)
 └── docs/
     └── Minggu1_Rencana_Benchmark_Kel22.md
@@ -130,9 +136,30 @@ docker compose --profile bench run --rm benchmark-runner python scripts/prepare_
 # Dry-run 1.000 record (1x run) untuk memastikan pipeline mulus:
 docker compose --profile bench run --rm benchmark-runner python scripts/run_all.py --dataset data/arxiv_1k_test.parquet --limit 1000 --runs 1 --read-ops 200 --update-ops 200 --filter-ops 30 --agg-ops 10
 
-# Benchmark resmi 100.000 record (3x pengulangan independen):
-docker compose --profile bench run --rm benchmark-runner python scripts/run_all.py --dataset data/arxiv_100k.parquet --runs 3
+# Benchmark v1 100.000 record, terisolasi. --no-deps mencegah Compose menyalakan database pesaing:
+docker compose stop firestore-emulator && docker compose up -d dynamodb-local
+docker compose --profile bench run --rm --no-deps benchmark-runner python scripts/benchmark_dynamodb.py --runs 3
+docker compose stop dynamodb-local && docker compose up -d firestore-emulator
+docker compose --profile bench run --rm --no-deps benchmark-runner python scripts/benchmark_firestore.py --runs 3
+docker compose --profile bench run --rm --no-deps benchmark-runner python scripts/analyze_results.py
 ```
+
+> `scripts/run_all.py` tetap bisa dipakai untuk uji cepat, tetapi kedua container menyala bersamaan.
+
+#### Benchmark v2 (perbandingan setara, 5 blok)
+Setiap varian dijalankan pada container baru, dengan pemanasan sebelum pengukuran dan urutan yang dibalik pada blok genap. Di PowerShell:
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\run_v2.ps1 -Smoke   # uji cepat 1.000 record
+powershell -ExecutionPolicy Bypass -File .\scripts\run_v2.ps1          # resmi, 5 blok
+```
+
+| Varian | Konfigurasi | Yang diuji |
+| :--- | :--- | :--- |
+| `ddb_all` | GSI `ALL`, batch 25 | lima operasi |
+| `ddb_keys` | GSI `KEYS_ONLY`, batch 25 | bulk insert, COUNT |
+| `ddb_nogsi` | tanpa GSI, batch 25 | bulk insert |
+| `fs_400` | batch 400 | lima operasi |
+| `fs_25` | batch 25 | bulk insert |
 
 ### 5. Ambil Snapshot Spesifikasi Mesin, RAM Container, & Ukuran Disk
 Jalankan di PowerShell host tepat setelah benchmark selesai (saat container masih menyala):
