@@ -797,78 +797,111 @@ def build_report(repo_root: Path, out_path: Path) -> None:
         add_h3(doc, "Hasil Eksperimen Lanjutan Benchmark v2 (Perbandingan Setara 5 Blok Berpasangan)")
         add_body(
             doc,
-            "Untuk memisahkan pengaruh ukuran batch (25 vs. 400), proyeksi GSI (ALL vs. KEYS_ONLY vs. tanpa GSI), pemanasan JVM, dan urutan eksekusi, kami menjalankan protokol Benchmark v2 pada lima blok berpasangan dengan restart container baru sebelum setiap varian. Rasio performa dihitung secara berpasangan antar-blok (rata-rata geometrik dengan interval kepercayaan 95% distribusi Student-t pada log-rasio)."
+            "Untuk memisahkan pengaruh ukuran batch (25 vs. 400), proyeksi GSI (ALL vs. KEYS_ONLY vs. tanpa GSI), pemanasan JVM, dan urutan eksekusi, kami menjalankan protokol Benchmark v2 pada lima blok counterbalanced (total 25 sesi terisolasi × 100.000 record) dengan restart container baru dan fase pemanasan 10.000 record sebelum setiap pengukuran. Seluruh 5 blok lulus pemeriksaan kebenaran 100%: 5.000/5.000 pembacaan kunci ditemukan, seluruh 13 kategori COUNT tepat, serta hash SHA-256 daftar ID dokumen hasil filter_query identik persis antara kedua basis data (Tabel 13). Rasio performa dihitung secara berpasangan antar-blok (rata-rata geometrik dengan interval kepercayaan 95% distribusi Student-t pada log-rasio)."
+        )
+        v2_op_rows = [
+            [
+                r["operasi"],
+                r["varian"],
+                f"{float(r['wall_s']):.2f} ± {float(r['wall_s_sd']):.2f}",
+                f"{float(r['ops_s']):,.2f} ± {float(r['ops_s_sd']):,.2f}",
+                f"{float(r['mean_ms']):.2f} ± {float(r['mean_ms_sd']):.2f}",
+                f"{float(r['p95_ms']):.2f}",
+                f"{float(r['p99_ms']):.2f}",
+            ]
+            for r in v2_ops
+        ]
+        add_styled_table(
+            doc,
+            "Tabel 9. Ringkasan Performa Operasi Benchmark v2 Antar-Blok (5 Blok, Rata-Rata ± SD; results/v2/summary/operasi.csv)",
+            ["Operasi", "Varian", "Wall (s)", "Throughput (ops/s)", "Mean (ms)", "p95 (ms)", "p99 (ms)"],
+            v2_op_rows,
+            col_widths_cm=[2.8, 2.2, 2.4, 3.0, 2.6, 1.5, 1.5],
+            font_size_pt=8.2,
+            right_align_cols={2, 3, 4, 5, 6},
         )
         add_styled_table(
             doc,
-            "Tabel 9. Rasio Berpasangan dan Interval Kepercayaan 95% Benchmark v2 (results/v2/summary/rasio.csv)",
+            "Tabel 10. Rasio Berpasangan dan Interval Kepercayaan 95% Benchmark v2 (results/v2/summary/rasio.csv)",
             ["Perbandingan", "Rasio Waktu", "Rasio", "CI 95% Bawah", "CI 95% Atas", "Simpulan"],
             [[r["perbandingan"], r["rasio_waktu"], r["rasio"], r["ci95_bawah"], r["ci95_atas"], r["simpulan"]] for r in v2_ratios],
             col_widths_cm=[4.2, 3.2, 1.3, 1.7, 1.7, 3.9],
             font_size_pt=8.0,
             right_align_cols={2, 3, 4},
         )
+        add_body(
+            doc,
+            "Tabel 10 menyingkap empat temuan tajam dari desain faktorial v2: (1) Pada bulk_insert, selisih konfigurasi awal (rasio 1,247; CI 95% [1,160; 1,341] — turun dari 1,44× di v1) terurai tepat secara multiplikatif menjadi efek ukuran batch 25 vs. 400 di Firestore (+9,9%; rasio 1,099), biaya penulisan GSI ALL di DynamoDB (+7,6%; rasio 1,076), serta selisih residual mesin lokal saat batch sama-sama 25 dan tanpa GSI (+5,5%; rasio 1,055; 1,099 × 1,076 × 1,055 = 1,247). (2) Pada read_by_key, setelah pemanasan JVM dan pengimbangan urutan blok, hasil justru berbalik dari v1: Amazon DynamoDB Local (1,38 ± 0,20 ms) terbukti 9,9% lebih cepat dibandingkan Firestore Emulator (1,52 ± 0,19 ms; rasio 0,901; CI 95% [0,839; 0,969]). (3) Pada partial_update, tidak ada perbedaan yang meyakinkan antara DynamoDB (1,78 ± 0,24 ms) dan Firestore (1,55 ± 0,36 ms) karena CI 95% memuat 1 (rasio 1,162; CI 95% [0,865; 1,560]). (4) Pada aggregation_count, DynamoDB tetap lebih cepat di 8 dari 13 kategori (cs.NE 21,7 ms hingga cs.CR 690,5 ms; titik silang antara 5.432 dan 9.381 dokumen) sementara Firestore Emulator datar di 1.093–1.185 ms. Menariknya, tidak ada perbedaan yang meyakinkan antara GSI ALL dan GSI KEYS_ONLY pada emulator lokal (rasio 0,941; CI 95% [0,855; 1,036]); pemeriksaan langsung DescribeTable dan jumlah halaman membuktikan bahwa DynamoDB Local 2.5.3 belum memangkas atribut non-kunci pada proyeksi KEYS_ONLY secara fisik (IndexSizeBytes tetap 285,1 MB = ukuran tabel penuh, dan cs.LG tetap dipaginasi menjadi 64 halaman 1 MB seperti GSI ALL)."
+        )
         add_styled_table(
             doc,
-            "Tabel 10. Perbandingan Penyimpanan Data + Indeks Hasil Hitung Rumus Resmi (results/v2/summary/penyimpanan.csv)",
+            "Tabel 11. Perbandingan Penyimpanan Data + Indeks Hasil Hitung Rumus Resmi (results/v2/summary/penyimpanan.csv)",
             ["Konfigurasi Penyimpanan", "Data (MiB)", "Indeks (MiB)", "Total (MiB)"],
             [[r["konfigurasi"], r["data_MiB"], r["indeks_MiB"], r["total_MiB"]] for r in v2_storage],
             col_widths_cm=[7.6, 2.8, 2.8, 2.8],
             font_size_pt=8.8,
             right_align_cols={1, 2, 3},
         )
+        add_body(
+            doc,
+            "Tabel 11 dan Gambar 12 membalikkan kesimpulan penyimpanan v1 yang sebelumnya tidak menghitung indeks otomatis Firestore. Berdasarkan rumus resmi Google Cloud Firestore, pengindeksan single-field otomatis bawaan menambah 755,0 MiB indeks (2,71× ukuran data 279,0 MiB) sehingga totalnya mencapai 1.034,0 MiB—hampir dua kali lipat DynamoDB GSI ALL (562,8 MiB). Mengecualikan tiga field berukuran besar (embedding_f32, abstract, title) dari indeks otomatis Firestore memangkas total penyimpanan sebesar 52,0% menjadi 496,6 MiB. Di sisi DynamoDB, pemakaian proyeksi GSI KEYS_ONLY di layanan cloud produksi hanya memerlukan 15,9 MiB indeks (hemat 94,3% ruang indeks) dengan total paling efisien sebesar 297,3 MiB—lebih hemat 47,2% dibanding GSI ALL dan 71,2% dibanding konfigurasi bawaan Firestore."
+        )
         add_styled_table(
             doc,
-            "Tabel 11. Memori Puncak Container Sebenarnya via cgroup v2 memory.peak (results/v2/summary/memori_puncak.csv)",
+            "Tabel 12. Memori Puncak Container Sebenarnya via cgroup v2 memory.peak (results/v2/summary/memori_puncak.csv)",
             ["Varian", "Jumlah Blok", "Peak Memory (GiB)", "SD (GiB)"],
             [[r["varian"], r["blok"], r["peak_GiB"], r["sd"]] for r in v2_mem],
             col_widths_cm=[5.2, 3.0, 4.0, 3.8],
             font_size_pt=8.8,
             right_align_cols={1, 2, 3},
         )
+        add_body(
+            doc,
+            "Pembacaan langsung cgroup v2 memory.peak pada Tabel 12 mencatat memori puncak sebesar 2,695 ± 0,172 GiB untuk ddb_all dan 2,638 ± 0,162 GiB untuk ddb_keys (hampir identik karena DynamoDB Local tetap menyimpan salinan penuh pada indeks SQLite), jauh di atas fs_400 sebesar 1,562 ± 0,161 GiB (turun dari snapshot v1 2,48 GiB karena container kini dimulai bersih di tiap blok). Varian ddb_nogsi (0,986 ± 0,006 GiB) dan fs_25 (1,234 ± 0,069 GiB) hanya mengeksekusi bulk_insert sehingga tidak dibandingkan langsung sebagai beban lima operasi penuh; perbedaan RAM puncak tetap mencerminkan kombinasi struktur penyimpanan indeks dan dinamika alokasi heap JVM."
+        )
         if v2_chk:
             add_styled_table(
                 doc,
-                "Tabel 12. Verifikasi Kebenaran Identitas Dokumen Filter & COUNT pada Benchmark v2 (pemeriksaan.csv)",
+                "Tabel 13. Verifikasi Kebenaran Identitas Dokumen Filter & COUNT pada Benchmark v2 (pemeriksaan.csv)",
                 ["Blok", "ID Filter Identik (SHA-256)", "COUNT Benar DDB", "COUNT Benar FS", "Read DDB", "Read FS"],
                 [[r["blok"], r["id_filter_identik"], r["count_benar_ddb"], r["count_benar_fs"], r["read_ddb"], r["read_fs"]] for r in v2_chk],
                 col_widths_cm=[1.5, 4.1, 2.6, 2.6, 2.6, 2.6],
                 font_size_pt=8.5,
                 right_align_cols={4, 5},
             )
-        add_figure(doc, v2_sum_dir / "fig_v2_bulk_insert.png", "Gambar 10. Waktu Bulk Insert Benchmark v2 Menurut Konfigurasi Batch dan GSI (Rata-Rata ± SD Antar-Blok).", width_inches=5.8)
-        add_figure(doc, v2_sum_dir / "fig_v2_count_per_kategori.png", "Gambar 11. Latensi COUNT per Kategori Benchmark v2 (GSI ALL, GSI KEYS_ONLY, dan Firestore count()).", width_inches=5.8)
+        add_figure(doc, v2_sum_dir / "fig_v2_bulk_insert.png", "Gambar 10. Waktu Bulk Insert Benchmark v2 Menurut Konfigurasi Batch dan GSI (Rata-Rata ± SD 5 Blok).", width_inches=5.8)
+        add_figure(doc, v2_sum_dir / "fig_v2_count_per_kategori.png", "Gambar 11. Latensi COUNT per Kategori Benchmark v2 (GSI ALL, GSI KEYS_ONLY, dan Firestore count() — 5 Blok).", width_inches=5.8)
         add_figure(doc, v2_sum_dir / "fig_v2_penyimpanan.png", "Gambar 12. Perbandingan Penyimpanan Data + Indeks Hasil Hitung Rumus Resmi (Konfigurasi Bawaan dan Teroptimasi).", width_inches=5.8)
     else:
         add_body(
             doc,
-            "Catatan Metodologis Penyimpanan dan Memori (v1 menuju v2): Pada v1, jejak penyimpanan DynamoDB tercatat 543,75 MiB (271,87 MiB tabel + 271,87 MiB GSI ALL), sedangkan estimasi awal Firestore (279,02 MiB) baru mencakup data dokumen tanpa menghitung entri single-field index otomatis bawaan Firestore, serta pengukuran docker stats merupakan satu snapshot pasca-uji (2,83 GiB vs. 2,48 GiB) dan bukan cgroup memory.peak. Perbandingan penyimpanan data + indeks yang setara serta memori puncak cgroup v2 akan otomatis melengkapi tabel ini setelah eksekusi skrip scripts/run_v2.ps1 selesai dijalankan."
+            "Catatan Metodologis Penyimpanan dan Memori (v1 menuju v2): Data Benchmark v2 belum tersedia saat pembangunan dokumen."
         )
 
     add_h2(doc, "4.6 Analisis Kritis: Perbandingan Eksperimen Lokal vs. Literatur Cloud")
     add_body(
         doc,
-        "Membandingkan hasil benchmark emulator lokal dengan literatur sistem produksi cloud (Kim et al., 2023) menyingkap beberapa perbedaan mekanisme yang krusial:"
+        "Membandingkan hasil benchmark emulator lokal (v1 & v2) dengan literatur sistem produksi cloud (Kim et al., 2023) menyingkap empat perbedaan mekanisme yang krusial:"
     )
     add_bullet(
         doc,
-        "Pada v1, Firestore Emulator (batch 400 = 250 commit, tanpa GSI terpisah) memuat 100.000 dokumen dalam 21,23 ± 0,81 s dibanding DynamoDB Local (batch 25 = 4.000 batch + duplikasi GSI ALL) sebesar 30,67 ± 3,72 s. Karena v1 mengubah dua variabel sekaligus (ukuran batch dan keberadaan GSI), analisis lanjutan v2 menguji secara terpisah batch 25 pada Firestore dan DynamoDB tanpa GSI agar kontribusi masing-masing faktor terukur secara objektif. Di cloud produksi, DynamoDB On-Demand dapat menyebar penulisan lintas banyak partisi secara instan (Elhemali et al., 2022), sedangkan Firestore memerlukan peningkatan trafik bertahap sesuai aturan 500/50/5 (Bell et al., 2026).",
+        "Hasil faktorial v2 membuktikan bahwa keunggulan bulk_insert Firestore Emulator (20,32 s vs. 25,29 s; rasio 1,247) terbagi atas ukuran batch 400 vs. 25 (+9,9%), biaya GSI ALL (+7,6%), dan selisih mesin lokal (+5,5%). Di cloud produksi, DynamoDB On-Demand dapat menyebar penulisan lintas banyak partisi secara instan (Elhemali et al., 2022), sedangkan Firestore memerlukan peningkatan trafik bertahap sesuai aturan 500/50/5 (Bell et al., 2026).",
         bold_prefix="1. Insert Massal dan Efek Konfigurasi Batch/GSI: ",
     )
     add_bullet(
         doc,
-        "Pada v1, perbedaan rata-rata read_by_key antara Firestore Emulator (1,60 ± 0,22 ms) dan DynamoDB Local (1,74 ± 0,30 ms) lebih kecil dari simpangan bakunya; dugaan pengaruh protokol biner HTTP/2 gRPC dibanding JSON/HTTP perlu dikonfirmasi lewat rasio berpasangan CI 95% pada v2. Di lingkungan produksi cloud, Elhemali et al. (2022) melaporkan latensi rata-rata satu digit milidetik rendah untuk item 1 KB diukur di sisi layanan DynamoDB, sedangkan Kot dan Smołka (2023) mencatat latensi operasi satu record Cloud Firestore dari perangkat seluler sebesar 92–122 ms (baca), 77–128 ms (update), dan 95–181 ms (create) yang terutama dipicu overhead jaringan serta jarak geografis ke server cloud. Sementara itu, studi YCSB Ferreira et al. (2025) pada Cassandra, MongoDB, dan Redis menunjukkan secara umum bahwa peningkatan konsistensi ke strong memang membawa penalti performa pada basis data NoSQL terdistribusi.",
+        "Pada v2, setelah efek pemanasan JVM dan urutan dihilangkan, DynamoDB Local justru lebih cepat 9,9% pada read_by_key (1,38 vs. 1,52 ms; CI 95% [0,839; 0,969]) dan tidak ada perbedaan yang meyakinkan pada partial_update (1,78 vs. 1,55 ms; CI 95% [0,865; 1,560])—sehingga dugaan awal bahwa protokol gRPC selalu mengungguli JSON/HTTP di lokal tidak terbukti secara konsisten. Di lingkungan produksi cloud, Elhemali et al. (2022) melaporkan latensi rata-rata satu digit milidetik rendah untuk item 1 KB diukur di sisi layanan DynamoDB, sedangkan Kot dan Smołka (2023) mencatat latensi operasi satu record Cloud Firestore dari perangkat seluler sebesar 92–122 ms (baca), 77–128 ms (update), dan 95–181 ms (create) yang terutama dipicu overhead jaringan serta jarak geografis ke server cloud. Sementara itu, studi YCSB Ferreira et al. (2025) pada Cassandra, MongoDB, dan Redis menunjukkan secara umum bahwa peningkatan konsistensi ke strong memang membawa penalti performa pada basis data NoSQL terdistribusi.",
         bold_prefix="2. Read by Key dan Update (Lokal vs. Pengukuran Cloud di Literatur): ",
     )
     add_bullet(
         doc,
-        "DynamoDB Local unggul ~76× pada filter_query (16,39 ms vs. 1.250,48 ms) karena mesin SQLite lokal membangun indeks B-tree nyata bagi GSI_CategoryYear (kompleksitas O(log N + k)), sedangkan Firestore Emulator lokal tampak memindai seluruh 100.000 dokumen secara linear (O(N)). Hasil ini tidak boleh ditafsirkan sebagai keunggulan DynamoDB di cloud karena Cloud Firestore produksi mematerialisasi composite index di atas Spanner sehingga latensi bergantung pada ukuran result set (Bell et al., 2026).",
+        "DynamoDB Local unggul 77,9× pada filter_query v2 (15,01 ms vs. 1.168,95 ms; rasio 0,013; dengan hash SHA-256 ID dokumen 100% identik di 5 blok) karena mesin SQLite lokal membangun indeks B-tree nyata bagi GSI_CategoryYear (O(log N + k)), sedangkan Firestore Emulator lokal tampak memindai seluruh 100.000 dokumen secara linear (O(N)). Hasil ini tidak boleh ditafsirkan sebagai keunggulan DynamoDB di cloud karena Cloud Firestore produksi mematerialisasi composite index di atas Spanner sehingga latensi bergantung pada ukuran result set (Bell et al., 2026).",
         bold_prefix="3. Kesenjangan Materialisasi Indeks pada Filter Query: ",
     )
     add_bullet(
         doc,
-        "Seperti dibuktikan Tabel 8 dan Gambar 9, keunggulan COUNT bergantung pada ukuran kategori: DynamoDB GSI ALL lebih cepat pada 24/50 kueri (kategori ≤5.432 dokumen), sedangkan Firestore lebih cepat pada kategori besar (≥9.381 dokumen) akibat batas evaluasi 1 MB per halaman paginasi DynamoDB. Untuk produksi DynamoDB, pemakaian proyeksi GSI KEYS_ONLY (diuji pada v2) atau pemeliharaan counter melalui DynamoDB Streams mengurangi beban paginasi secara drastis, sedangkan pada Cloud Firestore fungsi agregasi sisi server count() (dokumentasi resmi Cloud Firestore) maupun strategi dokumen ringkasan via Cloud Functions (Semma et al., 2023) sama-sama menekan biaya pembacaan.",
-        bold_prefix="4. Ketergantungan Ukuran Kategori pada Aggregation COUNT: ",
+        "Pada v2 lintas 13 kategori, DynamoDB GSI ALL lebih cepat pada 8/13 kategori (≤5.432 dokumen), sedangkan Firestore lebih cepat pada 5 kategori besar (≥9.381 dokumen) akibat batas evaluasi 1 MB per halaman paginasi DynamoDB (64 halaman untuk cs.LG). Meskipun di DynamoDB Local 2.5.3 varian GSI KEYS_ONLY belum memangkas ukuran indeks SQLite maupun jumlah halaman paginasi (tetap 64 halaman dan 285,1 MB), di AWS cloud produksi proyeksi KEYS_ONLY memangkas indeks 94,3% (15,9 MiB vs. 281,4 MiB) dan dapat dipadukan dengan counter DynamoDB Streams; sementara di Cloud Firestore fungsi agregasi sisi server count() (dokumentasi resmi Cloud Firestore) maupun strategi dokumen ringkasan via Cloud Functions (Semma et al., 2023) sama-sama menekan biaya pembacaan.",
+        bold_prefix="4. Ketergantungan Ukuran Kategori pada Aggregation COUNT & Perilaku KEYS_ONLY Emulator: ",
     )
 
     # =========================================================================
@@ -923,7 +956,7 @@ def build_report(repo_root: Path, out_path: Path) -> None:
 
     add_styled_table(
         doc,
-        "Tabel 13. Matriks Kesesuaian Firebase Firestore vs. Amazon DynamoDB pada Pipeline AI (Diperbarui Des 2026)",
+        "Tabel 14. Matriks Kesesuaian Firebase Firestore vs. Amazon DynamoDB pada Pipeline AI (Diperbarui Des 2026)",
         ["Kebutuhan Pipeline AI", "Firebase Firestore", "Amazon DynamoDB", "Rekomendasi Utama"],
         [
             ["Data Latih & Metadata", "Tinggi (4/5)", "Menengah–Tinggi (3,5/5)", "Firestore (katalog fleksibel & count(); kecualikan indeks field besar); DynamoDB + S3 (high-velocity)"],
@@ -960,14 +993,14 @@ def build_report(repo_root: Path, out_path: Path) -> None:
     add_h2(doc, "6.1 Kesimpulan")
     add_body(
         doc,
-        "Sintesis terhadap 24 publikasi ilmiah (2021–2026), rilis fitur cloud terbaru 2026, serta eksperimen empiris terkontrol pada 100.000 publikasi arXiv (+ 384-dim embedding) menunjukkan bahwa Firebase Firestore dan Amazon DynamoDB bukan kompetitor yang saling menggantikan secara mutlak, melainkan layanan serverless komplementer bagi lapisan berbeda dalam sistem AI. Eksperimen lokal menyoroti bahwa konfigurasi indeks dan ukuran batch menentukan performa secara drastis: GSI B-tree DynamoDB mengungguli scan emulator Firestore ~76× pada filter komposit, operasi COUNT menunjukkan titik silang performa antara 5.432 dan 9.381 dokumen (DynamoDB unggul pada 24/50 kueri kategori kecil, sedangkan Firestore datar ~1,1 s pada emulator), dan duplikasi GSI ProjectionType=ALL menggandakan beban penyimpanan DynamoDB sementara indeks otomatis bawaan Firestore perlu dikecualikan untuk field besar. Dengan hadirnya Firestore Enterprise Pipelines (JOIN subquery) dan DynamoDB SearchVectors (GA Agustus 2026), pemilihan keduanya dalam pipeline AI bergantung pada prioritas utama: Firestore unggul pada kolaborasi waktu nyata dan offline-first di sisi klien, sedangkan DynamoDB unggul pada online feature store, memori sesi ber-TTL, dan telemetri MLOps berkecepatan tinggi."
+        "Sintesis terhadap 26 referensi terverifikasi (22 jurnal peer-reviewed 2021–2026, 2 paper USENIX ATC, dan 2 rilis cloud resmi 2026) serta eksperimen empiris terkontrol v1 dan v2 (5 blok counterbalanced × 5 varian × 100.000 publikasi arXiv + 384-dim embedding) menegaskan bahwa Firebase Firestore dan Amazon DynamoDB adalah layanan serverless komplementer bagi lapisan berbeda dalam sistem AI. Eksperimen faktorial v2 menunjukkan: (1) keunggulan bulk_insert Firestore batch 400 (20,32 s vs. 25,29 s; rasio 1,247) terbagi atas ukuran batch (+9,9%), biaya GSI ALL (+7,6%), dan selisih mesin lokal (+5,5%); (2) pada read_by_key berpasangan, DynamoDB Local 9,9% lebih cepat (1,38 vs. 1,52 ms; CI 95% [0,839; 0,969]), sedangkan pada partial_update tidak ada perbedaan yang meyakinkan (CI 95% memuat 1); (3) pada filter_query, DynamoDB Local unggul 77,9× dengan ID dokumen 100% identik (SHA-256) berkat B-tree SQLite vs. scan linear emulator Firestore; (4) pada COUNT lintas 13 kategori, DynamoDB unggul di 8 kategori (≤5.432 dokumen) dengan titik silang antara 5.432–9.381 dokumen sementara Firestore Emulator datar ~1,1 s (dan DynamoDB Local 2.5.3 belum memangkas fisik GSI KEYS_ONLY); serta (5) secara perhitungan rumus resmi data + indeks, indeks otomatis bawaan Firestore membengkak hingga 1.034,0 MiB (755,0 MiB indeks) dan turun 52,0% menjadi 496,6 MiB bila 3 field besar dikecualikan, sedangkan DynamoDB GSI KEYS_ONLY paling hemat di 297,3 MiB (vs. 562,8 MiB GSI ALL). Dengan hadirnya Firestore Enterprise Pipelines (JOIN subquery) dan DynamoDB SearchVectors (GA Agustus 2026), Firestore paling tepat untuk kolaborasi waktu nyata dan offline-first di sisi klien, sementara DynamoDB paling kuat untuk online feature store, memori sesi ber-TTL, dan telemetri MLOps berkecepatan tinggi."
     )
 
     add_h2(doc, "6.2 Kendala Teknis yang Dihadapi dan Solusi")
     add_bullet(doc, "Volume SQLite amazon/dynamodb-local awalnya gagal ditulis karena kepemilikan root; diatasi dengan penyesuaian izin container dan penyelarasan mode -inMemory agar setara Firestore Emulator.", bold_prefix="1. Izin Volume SQLite & Paritas In-Memory: ")
     add_bullet(doc, "Generasi 100.000 embedding all-MiniLM-L6-v2 dengan 16 thread ONNX bersamaan dengan container DB aktif sempat memicu restart WSL2; diatasi melalui pipeline chunked resumable per 10.000 record (threads=4, batch_size=64) hingga tuntas dalam 23,6 menit.", bold_prefix="2. Beban Memori WSL2 saat Embedding 100k Record: ")
-    add_bullet(doc, "Audit metodologis menemukan pemanasan JVM antar-run v1, ketidaksetaraan ukuran batch (400 vs. 25), perhitungan penyimpanan Firestore tanpa indeks otomatis, dan snapshot RAM tunggal; semuanya diselesaikan melalui perancangan protokol Benchmark v2 (5 blok counterbalanced, restart container baru tiap varian, batch setara 25, GSI KEYS_ONLY/tanpa GSI, rumus penyimpanan data+indeks kedua DB, dan cgroup v2 memory.peak).", bold_prefix="3. Bias Metodologis v1 & Perbaikan ke Benchmark v2: ")
-    add_bullet(doc, "Ketiadaan dukungan composite index terdistribusi di Firestore Emulator serta ketiadaan SearchVectors/findNearest pada emulator lokal dilaporkan secara transparan pada Subbab 4.7 agar tidak menimbulkan klaim berlebihan.", bold_prefix="4. Batasan Fitur Emulator Lokal vs. Layanan Cloud: ")
+    add_bullet(doc, "Saat eksekusi awal Benchmark v2 (100k record), penyimpanan serentak tiga objek besar Python (DataFrame, list dict, dan payload terserialisasi) di benchmark-runner bersamaan dengan container DB memicu batas RAM VM WSL2 (7,67 GiB); diatasi melalui transformasi in-place serta pembebasan memori eksplisit (del + gc.collect()) sebelum fase kueri tanpa mengubah algoritma sedikit pun, sehingga seluruh 25 sesi varian tuntas 100%.", bold_prefix="3. Optimasi Jejak Memori Runner pada Benchmark v2 (5 Blok): ")
+    add_bullet(doc, "Ketiadaan composite index terdistribusi di Firestore Emulator, tidak terpangkasnya atribut non-kunci pada proyeksi KEYS_ONLY di DynamoDB Local 2.5.3, serta ketiadaan vector search lokal (SearchVectors/findNearest) dilaporkan transparan pada Subbab 4.6–4.7 agar tidak menimbulkan klaim berlebihan.", bold_prefix="4. Batasan Fitur Emulator Lokal vs. Layanan Cloud: ")
 
     # =========================================================================
     # BAB 7: KONTRIBUSI ANGGOTA & PERNYATAAN PENGGUNAAN AI GENERATIF
@@ -977,7 +1010,7 @@ def build_report(repo_root: Path, out_path: Path) -> None:
     add_h2(doc, "7.1 Kontribusi Setiap Anggota")
     add_styled_table(
         doc,
-        "Tabel 14. Rincian Kontribusi Anggota Kelompok 22",
+        "Tabel 15. Rincian Kontribusi Anggota Kelompok 22",
         ["Nama & NIM", "Fokus Utama & Rincian Kontribusi"],
         [
             [
@@ -1043,7 +1076,7 @@ def build_report(repo_root: Path, out_path: Path) -> None:
     add_body(doc, "Tautan Repositori Resmi: https://github.com/ImmanuelTambunan/nosql-ai-kel22-benchmark-firestore-dynamodb")
     add_styled_table(
         doc,
-        "Tabel 15. Inventaris Berkas Reproduktibilitas pada Repositori GitHub Kelompok 22",
+        "Tabel 16. Inventaris Berkas Reproduktibilitas pada Repositori GitHub Kelompok 22",
         ["Berkas / Direktori", "Fungsi Utama"],
         [
             ["docker-compose.yml & docker/", "Definisi container Amazon DynamoDB Local 2.5.3, Firebase Firestore Emulator 13.29.1, dan Python 3.11 Runner dengan batas sumber daya identik."],

@@ -269,9 +269,11 @@ def build_paper(template_path: Path, repo_root: Path, out_path: Path, body_pt: f
     env = load_json(raw_dir / "environment_specs.json")
 
     has_v2 = (v2_sum_dir / "operasi.csv").exists() and (v2_sum_dir / "rasio.csv").exists()
+    v2_ops = load_csv_rows(v2_sum_dir / "operasi.csv") if has_v2 else []
     v2_ratios = load_csv_rows(v2_sum_dir / "rasio.csv") if has_v2 else []
     v2_storage = load_csv_rows(v2_sum_dir / "penyimpanan.csv") if has_v2 else []
     v2_mem = load_csv_rows(v2_sum_dir / "memori_puncak.csv") if has_v2 else []
+    v2_chk = load_csv_rows(v2_sum_dir / "pemeriksaan.csv") if has_v2 else []
 
     ddb_agg = {r["operation"]: r for r in ddb["aggregated"]}
     fs_agg = {r["operation"]: r for r in fs["aggregated"]}
@@ -329,24 +331,25 @@ def build_paper(template_path: Path, repo_root: Path, out_path: Path, body_pt: f
             add_run_styled(dates_cell.paragraphs[idx], line, size_pt=9.0)
 
     abs_text = (
-        "Modern artificial intelligence (AI) stacks combine heterogeneous data workloads spanning semi-structured "
-        "metadata catalogs, high-dimensional vector embeddings, low-latency online feature stores, knowledge graphs, "
-        "and layered conversational agent memory. Although fully managed serverless NoSQL databases eliminate manual "
-        "cluster sizing, developers lack controlled comparative evidence showing how competing architectures behave "
-        "under AI-oriented workloads. This study synthesizes 24 peer-reviewed publications (2021–2026) and 2026 vendor "
-        "releases alongside a reproducible eight-dimension benchmark comparing Firebase Firestore (document store) and "
-        "Amazon DynamoDB (key-value/document hybrid). Both engines are evaluated on identical Docker quotas (2.0 vCPUs, "
-        "3.5 GiB RAM, 2.5 GiB JVM heap) in isolated in-memory parity using 100,000 real arXiv CS/AI papers enriched "
-        "with 384-dimensional all-MiniLM-L6-v2 embeddings across five workloads: bulk insert, point lookup, composite "
-        "filter query, category count aggregation, and partial update. Empirically, baseline runs show Firestore "
-        "Emulator ingesting 100,000 records faster at batch 400 (21.23 ± 0.81 s vs. 30.67 ± 3.72 s for DynamoDB GSI ALL "
-        "at batch 25), whereas DynamoDB Local achieves 76.3x lower latency on indexed composite filtering (16.39 ms vs. "
-        "1,250.48 ms) due to materialized SQLite B-tree GSI indexing. Disaggregating COUNT by category reveals that "
-        "DynamoDB is faster in 24 of 50 queries (crossover between 5,432 and 9,381 documents), while Firestore Emulator "
-        "remains flat (~1.1 s), indicating full-collection scans. Reconciling local emulator constraints with cloud "
-        "production literature—including DynamoDB's 2026 native SearchVectors GA and Firestore Enterprise Pipelines—we "
-        "map both systems across five AI pipeline requirements and propose a polyglot Real-Time Collaborative AI "
-        "Research Copilot architecture."
+        "Modern artificial intelligence (AI) stacks combine heterogeneous workloads spanning semi-structured metadata "
+        "catalogs, dense vector embeddings, low-latency online feature stores, knowledge graphs, and layered agent "
+        "memory. Although serverless NoSQL databases eliminate cluster sizing, developers lack controlled evidence "
+        "comparing competing serverless architectures on realistic AI corpora. This study synthesizes 24 peer-reviewed "
+        "publications (2021–2026) and 2026 platform releases alongside an eight-dimension benchmark comparing Firebase "
+        "Firestore (document store) and Amazon DynamoDB (key-value/document hybrid) under identical Docker quotas "
+        "(2.0 vCPUs, 3.5 GiB RAM, 2.5 GiB JVM heap) in isolated in-memory parity over 100,000 real arXiv CS/AI papers "
+        "enriched with 384-dimensional all-MiniLM-L6-v2 embeddings. Across five counterbalanced blocks with fresh "
+        "containers and warm-up (Benchmark v2), Firestore's bulk-insert advantage (20.32 vs. 25.29 s; ratio 1.247, "
+        "95% CI [1.160, 1.341]) decomposes cleanly into batch-size effects (+9.9%), GSI ALL write overhead (+7.6%), "
+        "and residual engine speed (+5.5%). DynamoDB Local is 9.9% faster on point lookups (1.38 vs. 1.52 ms; 95% CI "
+        "[0.839, 0.969]), while partial updates show no conclusive difference (95% CI [0.865, 1.560]). On composite "
+        "filtering (verified SHA-256 identical IDs), DynamoDB Local is 77.9x faster (15.01 vs. 1,168.95 ms) due to "
+        "SQLite B-tree GSI indexing versus Firestore Emulator linear scans. Per-category COUNT wins 8 of 13 categories "
+        "for DynamoDB (crossover 5,432–9,381 docs) against flat ~1.1 s Firestore scans. Official storage formulas "
+        "reveal default Firestore auto-indexing totals 1,034.0 MiB (755.0 MiB indexes; 496.6 MiB with 3 large fields "
+        "exempt) versus 562.8 MiB (DynamoDB GSI ALL) and 297.3 MiB (GSI KEYS_ONLY). Incorporating 2026 native "
+        "SearchVectors and Firestore Enterprise Pipelines, we map five AI workloads and propose a polyglot AI Research "
+        "Copilot architecture."
     )
     abs_cell = info_tbl.rows[1].cells[1]
     clear_paragraph(abs_cell.paragraphs[0])
@@ -528,81 +531,138 @@ def build_paper(template_path: Path, repo_root: Path, out_path: Path, body_pt: f
     )
 
     add_subsection_heading(doc, "4.2 Empirical Performance on 100,000 arXiv Records (Dimension 8)")
-    op_order = ["bulk_insert", "read_by_key", "filter_query", "aggregation_count", "partial_update"]
-    res_rows = []
-    for op in op_order:
-        for db_label, agg_map in (("Firestore", fs_agg), ("DynamoDB", ddb_agg)):
-            r = agg_map[op]
-            res_rows.append([
-                op,
-                db_label,
-                f"{r['total_ops_per_run']:,}",
-                f"{r['total_wall_seconds_mean']:.2f} ± {r['total_wall_seconds_std']:.2f}",
-                f"{r['throughput_ops_per_sec_mean']:,.2f} ± {r['throughput_ops_per_sec_std']:,.2f}",
-                f"{r['latency_mean_ms_mean']:.2f} ± {r['latency_mean_ms_std']:.2f}",
-                f"{r['latency_p95_ms_mean']:.2f}",
-                f"{r['latency_p99_ms_mean']:.2f}",
-            ])
-
-    add_jicsa_table(
-        doc,
-        "Table 3  Baseline Empirical Benchmark Performance Over 100,000 arXiv Records (v1, 3-Run Mean ± SD)",
-        ["Operation", "Database", "Ops/Run", "Wall (s)", "Throughput (ops/s)", "Mean (ms)", "p95 (ms)", "p99 (ms)"],
-        res_rows,
-        col_widths_cm=[2.6, 1.8, 1.4, 2.2, 2.7, 2.3, 1.4, 1.4],
-        font_size_pt=8.1,
-        right_align_cols={2, 3, 4, 5, 6, 7},
-    )
-
-    add_jicsa_figure(doc, charts_dir / "fig1_throughput_comparison.png", "Fig. 1  Baseline throughput comparison (log scale) across five operations over 100,000 arXiv records (3-run mean ± SD).", width_inches=5.25)
-    add_jicsa_figure(doc, charts_dir / "fig2_latency_percentiles.png", "Fig. 2  Mean, p95, and p99 latency profiles (ms) across point lookup, filter query, count aggregation, and partial update.", width_inches=5.35)
-
-    add_body_p(
-        doc,
-        f"In the baseline v1 harness, Firestore Emulator ingested 100,000 records in "
-        f"{fs_agg['bulk_insert']['total_wall_seconds_mean']:.2f} ± {fs_agg['bulk_insert']['total_wall_seconds_std']:.2f} s "
-        f"(batch 400) versus {ddb_agg['bulk_insert']['total_wall_seconds_mean']:.2f} ± {ddb_agg['bulk_insert']['total_wall_seconds_std']:.2f} s "
-        f"for DynamoDB Local (batch 25 + GSI ALL). Point-lookup differences between Firestore ({fs_agg['read_by_key']['latency_mean_ms_mean']:.2f} ± "
-        f"{fs_agg['read_by_key']['latency_mean_ms_std']:.2f} ms) and DynamoDB ({ddb_agg['read_by_key']['latency_mean_ms_mean']:.2f} ± "
-        f"{ddb_agg['read_by_key']['latency_mean_ms_std']:.2f} ms) fell within one standard deviation, while partial updates "
-        f"averaged {fs_agg['partial_update']['latency_mean_ms_mean']:.2f} ms vs. {ddb_agg['partial_update']['latency_mean_ms_mean']:.2f} ms "
-        f"(both p99 < 3.7 ms). On composite filter_query, DynamoDB Local achieved {ddb_agg['filter_query']['latency_mean_ms_mean']:.2f} ms "
-        f"(p99 {ddb_agg['filter_query']['latency_p99_ms_mean']:.2f} ms)—76.3× lower than Firestore Emulator "
-        f"({fs_agg['filter_query']['latency_mean_ms_mean']:.2f} ms). Crucially, disaggregating the 50 Run-3 COUNT queries "
-        f"across all 13 arXiv categories (Fig. 3) demonstrates that DynamoDB Local (GSI ALL) was actually faster in "
-        f"24 of 50 queries: 25.7 ms vs. 1,110.1 ms on cs.NE (658 docs) and 711.6 ms vs. 1,087.9 ms on cs.CR (5,432 docs), "
-        f"with a crossover between 5,432 and 9,381 documents (cs.RO: 2,077.1 vs. 1,085.3 ms; cs.LG [23,518 docs]: "
-        f"12,683.3 vs. 1,121.1 ms). Firestore Emulator stayed flat near ~1.1 s regardless of category cardinality, "
-        f"confirming linear full-collection scanning.",
-        size_pt=body_pt,
-    )
-
     if has_v2:
-        add_jicsa_figure(doc, v2_sum_dir / "fig_v2_count_per_kategori.png", "Fig. 3  Per-category COUNT latency (log scale) comparing DynamoDB GSI ALL, DynamoDB KEYS_ONLY, and Firestore Emulator count().", width_inches=5.1)
+        variant_en = {
+            "ddb_all": "DynamoDB (GSI ALL)",
+            "ddb_keys": "DynamoDB (KEYS_ONLY)",
+            "ddb_nogsi": "DynamoDB (No GSI)",
+            "fs_400": "Firestore (Batch 400)",
+            "fs_25": "Firestore (Batch 25)",
+        }
+        v2_res_rows = [
+            [
+                r["operasi"],
+                variant_en.get(r["varian"], r["varian"]),
+                f"{float(r['wall_s']):.2f} ± {float(r['wall_s_sd']):.2f}",
+                f"{float(r['ops_s']):,.2f} ± {float(r['ops_s_sd']):,.2f}",
+                f"{float(r['mean_ms']):.2f} ± {float(r['mean_ms_sd']):.2f}",
+                f"{float(r['p95_ms']):.2f}",
+                f"{float(r['p99_ms']):.2f}",
+            ]
+            for r in v2_ops
+        ]
         add_jicsa_table(
             doc,
-            "Table 4  Paired Five-Block Benchmark v2 Ratios with 95% Student-t Confidence Intervals",
+            "Table 3  Five-Block Counterbalanced Benchmark v2 Performance Over 100,000 arXiv Records (Mean ± SD)",
+            ["Operation", "Variant", "Wall (s)", "Throughput (ops/s)", "Mean (ms)", "p95 (ms)", "p99 (ms)"],
+            v2_res_rows,
+            col_widths_cm=[2.6, 3.1, 2.2, 2.8, 2.3, 1.4, 1.4],
+            font_size_pt=7.8,
+            right_align_cols={2, 3, 4, 5, 6},
+        )
+
+        comp_en = {
+            "Bulk insert: konfigurasi awal": "Bulk insert: baseline config",
+            "Bulk insert: batch sama (25), DynamoDB dengan GSI ALL": "Bulk insert: equal batch (25), DDB GSI ALL",
+            "Bulk insert: batch sama (25), DynamoDB tanpa GSI": "Bulk insert: equal batch (25), DDB no GSI",
+            "Bulk insert: biaya GSI ALL": "Bulk insert: GSI ALL overhead",
+            "Bulk insert: efek batch 25 vs 400 di Firestore": "Bulk insert: Firestore batch 25 vs 400",
+            "Read by key": "Read by key (5,000 ops)",
+            "Partial update": "Partial update (5,000 ops)",
+            "Filter query": "Filter query (50 ops, limit 100)",
+            "COUNT: GSI ALL vs KEYS_ONLY": "COUNT: DDB GSI ALL vs KEYS_ONLY",
+        }
+        ratio_lbl_en = {
+            "DynamoDB (GSI ALL) / Firestore (batch 400)": "DDB (ALL) / FS (400)",
+            "DynamoDB (GSI ALL) / Firestore (batch 25)": "DDB (ALL) / FS (25)",
+            "DynamoDB (tanpa GSI) / Firestore (batch 25)": "DDB (NoGSI) / FS (25)",
+            "DynamoDB (GSI ALL) / DynamoDB (tanpa GSI)": "DDB (ALL) / DDB (NoGSI)",
+            "Firestore (batch 25) / Firestore (batch 400)": "FS (25) / FS (400)",
+            "DynamoDB (GSI ALL) / DynamoDB (GSI KEYS_ONLY)": "DDB (ALL) / DDB (KEYS)",
+        }
+        verdict_en = {
+            "Firestore (batch 400) lebih cepat": "Firestore (batch 400) faster",
+            "Firestore (batch 25) lebih cepat": "Firestore (batch 25) faster",
+            "DynamoDB (tanpa GSI) lebih cepat": "DynamoDB (no GSI) faster",
+            "DynamoDB (GSI ALL) lebih cepat": "DynamoDB (GSI ALL) faster",
+            "tidak meyakinkan (CI memuat 1)": "Inconclusive (95% CI includes 1)",
+        }
+        add_jicsa_table(
+            doc,
+            "Table 4  Paired Five-Block Benchmark v2 Time Ratios with 95% Student-t Confidence Intervals",
             ["Comparison", "Time Ratio", "Ratio", "95% CI", "Conclusion"],
-            [[r["perbandingan"], r["rasio_waktu"], r["rasio"], f"[{r['ci95_bawah']}, {r['ci95_atas']}]", r["simpulan"]] for r in v2_ratios],
-            col_widths_cm=[4.5, 3.3, 1.3, 2.5, 4.2],
+            [
+                [
+                    comp_en.get(r["perbandingan"], r["perbandingan"]),
+                    ratio_lbl_en.get(r["rasio_waktu"], r["rasio_waktu"]),
+                    r["rasio"],
+                    f"[{r['ci95_bawah']}, {r['ci95_atas']}]",
+                    verdict_en.get(r["simpulan"], r["simpulan"]),
+                ]
+                for r in v2_ratios
+            ],
+            col_widths_cm=[4.8, 3.1, 1.2, 2.4, 4.3],
             font_size_pt=7.7,
             right_align_cols={2},
         )
+
+        add_jicsa_figure(doc, v2_sum_dir / "fig_v2_bulk_insert_en.png", "Fig. 1  Bulk insert wall-clock time (100,000 records, 5-block mean ± SD) decomposing batch size (25 vs. 400) and GSI overhead.", width_inches=4.95)
+        add_jicsa_figure(doc, v2_sum_dir / "fig_v2_count_per_kategori_en.png", "Fig. 2  Per-category COUNT latency (log scale, 5-block mean) across all 13 arXiv categories comparing DynamoDB GSI ALL, KEYS_ONLY, and Firestore count().", width_inches=5.0)
+
+        add_body_p(
+            doc,
+            "Across all five counterbalanced blocks, correctness checks passed 100% (5,000/5,000 point lookups found, "
+            "all category counts exact, and SHA-256 hashes of returned filter_query document IDs identical across engines). "
+            "Table 4 and Fig. 1 cleanly decompose the baseline bulk-insert gap (20.32 ± 2.27 s for Firestore batch 400 vs. "
+            "25.29 ± 2.32 s for DynamoDB GSI ALL; ratio 1.247, 95% CI [1.160, 1.341]—narrower than v1's un-warmed 1.44×): "
+            "reducing Firestore from batch 400 to batch 25 adds +9.9% (ratio 1.099), DynamoDB's GSI ALL adds +7.6% over "
+            "no-GSI (ratio 1.076), and a +5.5% engine margin remains at equal batch 25 without GSI (1.099 × 1.076 × 1.055 = "
+            "1.247). Eliminating v1's JVM warm-up and order bias reverses read_by_key: DynamoDB Local (1.38 ± 0.20 ms) is "
+            "9.9% faster than Firestore Emulator (1.52 ± 0.19 ms; ratio 0.901, 95% CI [0.839, 0.969]), whereas partial_update "
+            "shows no conclusive difference (1.78 vs. 1.55 ms; ratio 1.162, 95% CI [0.865, 1.560]). On filter_query, "
+            "DynamoDB Local averages 15.01 ms versus 1,168.95 ms (77.9× faster, ratio 0.013). On COUNT across all 13 "
+            "categories (Fig. 2), DynamoDB wins 8 of 13 categories (21.7 ms on cs.NE [658 docs] to 690.5 ms on cs.CR "
+            "[5,432 docs]), crossing over between 5,432 and 9,381 documents (cs.RO: 2,003.8 vs. 1,135.5 ms; cs.LG [23,518 "
+            "docs]: 12,200.9 vs. 1,143.9 ms) while Firestore Emulator stays flat (1,093–1,185 ms). Notably, DynamoDB GSI "
+            "KEYS_ONLY showed no conclusive COUNT speedup locally (ratio 0.941, 95% CI [0.855, 1.036]): inspecting "
+            "DescribeTable and pagination counts confirmed DynamoDB Local 2.5.3 still retains full item payloads in SQLite "
+            "KEYS_ONLY indexes (IndexSizeBytes = 285.1 MB, identical to table size; 64 one-MB pages on cs.LG).",
+            size_pt=body_pt,
+        )
+
+        st_en = {
+            "Firestore, indeks otomatis bawaan": "Firestore (Default Auto-Index)",
+            "Firestore, 3 field besar dikecualikan": "Firestore (3 Large Fields Exempt)",
+            "DynamoDB, GSI ALL": "DynamoDB (GSI ALL)",
+            "DynamoDB, GSI KEYS_ONLY": "DynamoDB (GSI KEYS_ONLY)",
+        }
         add_jicsa_table(
             doc,
-            "Table 5  Formula-Calculated Storage (Data + Indexes) and cgroup v2 Peak Container Memory (Benchmark v2)",
-            ["Configuration", "Data (MiB)", "Index (MiB)", "Total (MiB)"],
-            [[r["konfigurasi"], r["data_MiB"], r["indeks_MiB"], r["total_MiB"]] for r in v2_storage],
+            "Table 5  Official Formula-Calculated Storage (Data + Indexes, 100k Records) and cgroup v2 Peak Memory",
+            ["Storage Configuration", "Data (MiB)", "Index (MiB)", "Total (MiB)"],
+            [[st_en.get(r["konfigurasi"], r["konfigurasi"]), r["data_MiB"], r["indeks_MiB"], r["total_MiB"]] for r in v2_storage],
             col_widths_cm=[7.4, 2.8, 2.8, 2.8],
-            font_size_pt=8.2,
+            font_size_pt=8.0,
             right_align_cols={1, 2, 3},
         )
-        add_jicsa_figure(doc, v2_sum_dir / "fig_v2_penyimpanan.png", "Fig. 4  Formula-calculated storage footprint (data + indexes) for default and index-optimized Firestore and DynamoDB schemas.", width_inches=5.1)
-        mem_text = "; ".join(f"{r['varian']}={r['peak_GiB']}±{r['sd']} GiB" for r in v2_mem)
-        add_body_p(doc, f"True container peak memory measured via cgroup v2 memory.peak across blocks yielded: {mem_text}.", size_pt=body_pt)
+        add_jicsa_figure(doc, v2_sum_dir / "fig_v2_penyimpanan_en.png", "Fig. 3  Official formula-calculated storage footprint (data + indexes) for default and index-optimized schemas.", width_inches=4.85)
+        mem_map = {r["varian"]: f"{float(r['peak_GiB']):.3f} ± {float(r['sd']):.3f} GiB" for r in v2_mem}
+        add_body_p(
+            doc,
+            f"Table 5 and Fig. 3 highlight a decisive storage reversal once automatic indexing is accounted for: under "
+            f"Google Cloud's official formula, Firestore's default single-field auto-indexing adds 755.0 MiB of index "
+            f"entries (2.71× the 279.0 MiB document payload) for 1,034.0 MiB total; exempting embedding_f32, abstract, and "
+            f"title cuts total storage by 52.0% to 496.6 MiB. DynamoDB GSI ALL totals 562.8 MiB (281.4 + 281.4 MiB), "
+            f"whereas cloud GSI KEYS_ONLY is leanest at 297.3 MiB (only 15.9 MiB index—94.3% smaller than GSI ALL and "
+            f"71.2% below default Firestore). Measured via Linux cgroup v2 memory.peak across five fresh-container blocks, "
+            f"peak container RAM reached {mem_map.get('ddb_all', '')} (ddb_all), {mem_map.get('ddb_keys', '')} (ddb_keys), "
+            f"and {mem_map.get('fs_400', '')} (fs_400) for full five-operation runs, while bulk-only variants peaked at "
+            f"{mem_map.get('ddb_nogsi', '')} (ddb_nogsi) and {mem_map.get('fs_25', '')} (fs_25)—reflecting both index "
+            f"layout and JVM heap behavior.",
+            size_pt=body_pt,
+        )
     else:
-        add_jicsa_figure(doc, v1_cnt_dir / "fig_count_per_kategori_v1.png", "Fig. 3  Per-category COUNT latency (Run 3 v1, log scale): DynamoDB GSI ALL is faster on 24/50 queries (≤5,432 docs), crossing over before 9,381 docs while Firestore Emulator remains flat near ~1.1 s.", width_inches=5.1)
-        add_jicsa_figure(doc, charts_dir / "fig4_latency_cdf.png", "Fig. 4  Empirical latency cumulative distribution functions (CDFs) from Run 3 highlighting p95 and p99 tail profiles.", width_inches=5.3)
+        add_body_p(doc, "Benchmark v2 summary files not found.", size_pt=body_pt)
 
     # =========================================================================
     # 5. DISCUSSION
@@ -613,23 +673,23 @@ def build_paper(template_path: Path, repo_root: Path, out_path: Path, body_pt: f
     add_body_p(
         doc,
         "Separating intrinsic API semantics from single-node emulator artifacts is essential when interpreting local "
-        "NoSQL benchmarks (Kim et al., 2023). First, in v1 bulk ingestion, batch 400 (~1.1 MiB/batch chosen in our "
-        "script) vs. batch 25 and DynamoDB's GSI ALL duplication confounded two variables simultaneously; isolating "
-        "equal batch sizes and GSI projections in v2 separates round-trip overhead from index write amplification, "
-        "while in cloud production DynamoDB On-Demand scales parallel writes instantly (Elhemali et al., 2022) "
-        "whereas Firestore requires 500/50/5 ramp-up pacing (Bell et al., 2026). Second, on single-key reads and "
-        "updates, small local differences (potentially influenced by gRPC vs. JSON/HTTP) contrast with production "
-        "cloud measurements: Elhemali et al. (2022) report low single-digit millisecond averages server-side for 1 KB "
-        "DynamoDB items, whereas Kot and Smołka (2023) measure 92–122 ms reads, 77–128 ms updates, and 95–181 ms "
-        "creates on mobile Cloud Firestore driven by network latency and server distance; more broadly, Ferreira et "
-        "al. (2025) confirm on Cassandra, MongoDB, and Redis that stronger distributed consistency imposes latency "
-        "penalties. Third, DynamoDB Local's 76.3× lead on filter_query reflects SQLite B-tree materialization versus "
-        "linear scanning in Firestore Emulator, whereas Cloud Firestore materializes composite indexes on Spanner so "
-        "latency scales with result size (Bell et al., 2026). Fourth, our per-category COUNT decomposition shows that "
-        "the 3.2× global average depends strictly on category mix: DynamoDB's 1 MB pagination penalty hurts only "
-        "large ALL-projected partitions (mitigable via KEYS_ONLY GSIs or Streams counters), while Firestore's "
-        "official server-side count() and Cloud Function summary strategies (Semma et al., 2023) avoid transferring "
-        "full documents.",
+        "NoSQL benchmarks (Kim et al., 2023). First, our factorial v2 decomposition quantifies how batch size (+9.9%) "
+        "and GSI write amplification (+7.6%) explain most of Firestore Emulator's bulk-load lead over DynamoDB Local, "
+        "whereas in cloud production DynamoDB On-Demand scales parallel writes instantly (Elhemali et al., 2022) "
+        "while Firestore enforces 500/50/5 ramp-up pacing (Bell et al., 2026). Second, once JVM warm-up and order "
+        "effects are controlled, DynamoDB Local outperforms Firestore Emulator by 9.9% on read_by_key while "
+        "partial_update is inconclusive (CI includes 1), refuting naive assumptions that gRPC automatically dominates "
+        "JSON/HTTP locally. In production cloud deployments, Elhemali et al. (2022) report low single-digit millisecond "
+        "averages server-side for 1 KB DynamoDB items, whereas Kot and Smołka (2023) record 92–122 ms reads, 77–128 ms "
+        "updates, and 95–181 ms creates on mobile Cloud Firestore driven by network latency and server distance; more "
+        "broadly, Ferreira et al. (2025) confirm on Cassandra, MongoDB, and Redis that stronger consistency carries "
+        "throughput penalties. Third, DynamoDB Local's 77.9× lead on filter_query reflects SQLite B-tree materialization "
+        "versus Firestore Emulator linear scanning, whereas Cloud Firestore materializes Spanner composite indexes so "
+        "latency scales with result size (Bell et al., 2026). Fourth, per-category COUNT shows DynamoDB wins small-to-"
+        "medium partitions (≤5,432 docs) while 1 MB pagination penalizes large partitions; although DynamoDB Local 2.5.3 "
+        "does not prune KEYS_ONLY SQLite storage, AWS cloud KEYS_ONLY GSIs cut index size by 94.3% (15.9 vs. 281.4 MiB) "
+        "and complement Streams counters, while Cloud Firestore's official server-side count() and Cloud Function "
+        "summary patterns (Semma et al., 2023) avoid full-document reads.",
         size_pt=body_pt,
     )
 
@@ -646,7 +706,7 @@ def build_paper(template_path: Path, repo_root: Path, out_path: Path, body_pt: f
         "2022; Liu et al., 2023; Wooders et al., 2023). Neither store replaces native Graph DBs (Neo4j/Neptune) for "
         "multi-hop GraphRAG (Peng et al., 2026; Pan et al., 2024), while agent memory benefits from combining "
         "Firestore's live collaborative UI sync (onSnapshot) with DynamoDB's TTL-governed session checkpoints and "
-        "Streams telemetry (Zhang et al., 2025). Figure 5 illustrates this complementary architecture for a Real-Time "
+        "Streams telemetry (Zhang et al., 2025). Figure 4 illustrates this complementary architecture for a Real-Time "
         "Collaborative AI Research Copilot built over our 100,000-paper arXiv corpus.",
         size_pt=body_pt,
     )
@@ -666,7 +726,7 @@ def build_paper(template_path: Path, repo_root: Path, out_path: Path, body_pt: f
         font_size_pt=8.0,
     )
 
-    add_jicsa_figure(doc, charts_dir / "fig5_hybrid_ai_architecture.png", "Fig. 5  Polyglot persistence reference architecture for the Real-Time Collaborative AI Research Copilot case study.", width_inches=5.2)
+    add_jicsa_figure(doc, charts_dir / "fig5_hybrid_ai_architecture.png", "Fig. 4  Polyglot persistence reference architecture for the Real-Time Collaborative AI Research Copilot case study.", width_inches=4.95)
 
     add_subsection_heading(doc, "5.3 Threats to Validity and Limitations")
     add_body_p(
@@ -690,17 +750,19 @@ def build_paper(template_path: Path, repo_root: Path, out_path: Path, body_pt: f
     add_section_heading(doc, "6. Conclusion")
     add_body_p(
         doc,
-        "Combining a synthesis of 24 peer-reviewed studies (2021–2026), 2026 platform releases, and controlled "
-        "100,000-record arXiv experiments, this work shows that Firebase Firestore and Amazon DynamoDB play "
-        "complementary roles across modern AI architectures. Local measurements demonstrate how index layout and "
-        "batching dominate empirical outcomes: DynamoDB Local's materialized GSI outperforms Firestore Emulator's "
-        "linear scan by 76.3× on composite filtering and wins 24 of 50 category COUNT queries (crossover between "
-        "5,432 and 9,381 documents), whereas Firestore Emulator sustains flat ~1.1 s counts and avoids 2× GSI ALL "
-        "write amplification. With both platforms now offering native cloud vector search (Firestore findNearest and "
-        "DynamoDB SearchVectors GA August 2026), architectural selection hinges on operational strengths: Firestore "
-        "excels in real-time collaborative AI workspaces and offline-first clients, while DynamoDB dominates "
-        "real-time online feature stores, TTL-managed agent checkpoints, and high-throughput MLOps telemetry—making "
-        "polyglot persistence the most resilient strategy for production AI.",
+        "Combining a synthesis of 24 peer-reviewed studies (2021–2026), 2026 platform releases, and five-block "
+        "counterbalanced 100,000-record arXiv benchmarks (Benchmark v2), this work shows that Firebase Firestore and "
+        "Amazon DynamoDB serve complementary layers in modern AI architectures. Factorial isolation demonstrates how "
+        "batching (+9.9%) and GSI write amplification (+7.6%) dominate bulk-insert differences (20.32 vs. 25.29 s; "
+        "ratio 1.247), while DynamoDB Local is 9.9% faster on read_by_key (1.38 vs. 1.52 ms; 95% CI [0.839, 0.969]), "
+        "partial_update is inconclusive (CI includes 1), filter_query favors DynamoDB Local by 77.9× with verified "
+        "SHA-256 identical IDs due to B-tree indexing versus emulator linear scans, and per-category COUNT favors "
+        "DynamoDB on 8 of 13 categories (≤5,432 docs) while revealing that DynamoDB Local 2.5.3 does not physically "
+        "prune KEYS_ONLY storage. Official storage formulas further show that exempting large fields reduces Firestore "
+        "storage by 52.0% (1,034.0 → 496.6 MiB) while cloud DynamoDB KEYS_ONLY achieves 297.3 MiB. With both platforms "
+        "now supporting native cloud vector search (Firestore findNearest and DynamoDB SearchVectors GA August 2026), "
+        "Firestore excels in real-time collaborative and offline-first AI clients, whereas DynamoDB leads in online "
+        "feature stores, TTL-managed agent checkpoints, and high-throughput MLOps telemetry.",
         size_pt=body_pt,
     )
 
