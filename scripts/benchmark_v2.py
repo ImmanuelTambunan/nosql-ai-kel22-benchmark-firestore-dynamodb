@@ -18,6 +18,7 @@ penyimpanan dihitung sebagai data + indeks untuk kedua basis data.
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
 import time
@@ -251,10 +252,22 @@ class FirestoreEngine:
 def run(args: argparse.Namespace) -> Path:
     cfg = VARIANTS[args.variant]
     df = load_dataset_dataframe(args.dataset, limit=args.limit)
+    n_records = len(df)
     plan = build_plan(df, args.block, args.read_ops, args.update_ops, args.filter_ops, args.count_reps)
     rows = df.to_dict(orient="records")
+    del df
+    gc.collect()
+
+    size_fn = dynamodb_sizes if cfg["engine"] == "dynamodb" else firestore_sizes
+    storage_calc = size_fn(rows)
+
     engine = (DynamoEngine if cfg["engine"] == "dynamodb" else FirestoreEngine)(cfg["projection"], args.workers)
-    items = engine.prepare(rows)
+    prepare_one = engine.m.row_to_ddb_item if cfg["engine"] == "dynamodb" else engine.m.row_to_firestore_doc
+    for i in range(len(rows)):
+        rows[i] = prepare_one(rows[i])
+    items = rows
+    del rows
+    gc.collect()
     print(f"[v2] blok {args.block} | {args.variant} | {len(items):,} record")
 
     # Pemanasan JVM dan klien, tidak ikut dihitung.
@@ -262,6 +275,8 @@ def run(args: argparse.Namespace) -> Path:
     engine.drop_scratch("warmup_scratch")
 
     results: dict[str, Any] = {"bulk_insert": engine.load(items, cfg["batch"], engine.m.TABLE_NAME if cfg["engine"] == "dynamodb" else engine.m.COLLECTION_NAME)}
+    del items
+    gc.collect()
     raw: dict[str, list[float]] = {}
     checks: dict[str, Any] = {}
 
@@ -290,12 +305,11 @@ def run(args: argparse.Namespace) -> Path:
             engine.update(k)
         results["partial_update"], raw["partial_update"], _ = measure("partial_update", [lambda k=k: engine.update(k) for k in plan["update_keys"]])
 
-    size_fn = dynamodb_sizes if cfg["engine"] == "dynamodb" else firestore_sizes
     payload = {
         "variant": args.variant, "block": args.block, "config": cfg, "limit": args.limit,
-        "metadata": get_runtime_metadata(cfg["engine"], len(df), 1, args.workers),
+        "metadata": get_runtime_metadata(cfg["engine"], n_records, 1, args.workers),
         "results": results, "checks": checks,
-        "storage_calculated_bytes": size_fn(rows), "storage_reported_bytes": engine.reported_size(),
+        "storage_calculated_bytes": storage_calc, "storage_reported_bytes": engine.reported_size(),
         "raw_latencies_ms": {k: [round(x, 4) for x in v] for k, v in raw.items()},
     }
     out_dir = Path(args.output_dir)

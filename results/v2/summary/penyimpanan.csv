@@ -1,0 +1,5 @@
+konfigurasi,data_MiB,indeks_MiB,total_MiB
+"Firestore, indeks otomatis bawaan",279.0,755.0,1034.0
+"Firestore, 3 field besar dikecualikan",279.0,217.6,496.6
+"DynamoDB, GSI ALL",281.4,281.4,562.8
+"DynamoDB, GSI KEYS_ONLY",281.4,15.9,297.3

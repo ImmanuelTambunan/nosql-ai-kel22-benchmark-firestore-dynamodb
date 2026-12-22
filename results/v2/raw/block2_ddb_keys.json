@@ -1,0 +1,387 @@
+{
+ "variant": "ddb_keys",
+ "block": 2,
+ "config": {
+  "engine": "dynamodb",
+  "projection": "KEYS_ONLY",
+  "batch": 25,
+  "ops": [
+   "count"
+  ]
+ },
+ "limit": null,
+ "metadata": {
+  "database": "dynamodb",
+  "timestamp_utc": "2026-12-22T13:27:37.743775+00:00",
+  "python_version": "3.11.18",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "processor": "",
+  "num_records": 100000,
+  "runs": 1,
+  "bulk_workers": 8
+ },
+ "results": {
+  "bulk_insert": {
+   "operation": "bulk_insert",
+   "total_ops": 100000,
+   "total_wall_seconds": 28.2272,
+   "throughput_ops_per_sec": 3542.69,
+   "latency_mean_ms": 56.3177,
+   "latency_std_ms": 18.4415,
+   "latency_min_ms": 14.2883,
+   "latency_p50_ms": 54.7254,
+   "latency_p95_ms": 89.1695,
+   "latency_p99_ms": 106.841,
+   "latency_max_ms": 144.3888,
+   "batch_size": 25,
+   "num_batches": 4000,
+   "reported_table_size_bytes": 285081445,
+   "reported_gsi_size_bytes": 285081445,
+   "reported_total_storage_bytes": 570162890,
+   "reported_item_count": 100000
+  },
+  "aggregation_count": {
+   "operation": "aggregation_count",
+   "total_ops": 39,
+   "total_wall_seconds": 117.6926,
+   "throughput_ops_per_sec": 0.33,
+   "latency_mean_ms": 3017.7551,
+   "latency_std_ms": 4516.3885,
+   "latency_min_ms": 22.2136,
+   "latency_p50_ms": 391.0059,
+   "latency_p95_ms": 13797.8998,
+   "latency_p99_ms": 14375.5366,
+   "latency_max_ms": 14678.8844
+  },
+  "count_by_category": [
+   {
+    "category": "cs.CV",
+    "documents": 20625,
+    "ms": 10711.371,
+    "pages": 57,
+    "correct": true
+   },
+   {
+    "category": "cs.HC",
+    "documents": 2749,
+    "ms": 240.19,
+    "pages": 8,
+    "correct": true
+   },
+   {
+    "category": "stat.ML",
+    "documents": 2468,
+    "ms": 216.18,
+    "pages": 7,
+    "correct": true
+   },
+   {
+    "category": "cs.NE",
+    "documents": 658,
+    "ms": 34.096,
+    "pages": 2,
+    "correct": true
+   },
+   {
+    "category": "cs.CR",
+    "documents": 5432,
+    "ms": 755.719,
+    "pages": 15,
+    "correct": true
+   },
+   {
+    "category": "cs.LG",
+    "documents": 23518,
+    "ms": 13880.601,
+    "pages": 64,
+    "correct": true
+   },
+   {
+    "category": "cs.SE",
+    "documents": 3560,
+    "ms": 379.235,
+    "pages": 10,
+    "correct": true
+   },
+   {
+    "category": "cs.CL",
+    "documents": 13017,
+    "ms": 4564.53,
+    "pages": 36,
+    "correct": true
+   },
+   {
+    "category": "cs.IR",
+    "documents": 2049,
+    "ms": 166.056,
+    "pages": 6,
+    "correct": true
+   },
+   {
+    "category": "cs.DC",
+    "documents": 2068,
+    "ms": 172.649,
+    "pages": 6,
+    "correct": true
+   },
+   {
+    "category": "cs.AI",
+    "documents": 13674,
+    "ms": 4688.539,
+    "pages": 38,
+    "correct": true
+   },
+   {
+    "category": "cs.RO",
+    "documents": 9381,
+    "ms": 2226.063,
+    "pages": 26,
+    "correct": true
+   },
+   {
+    "category": "cs.DB",
+    "documents": 801,
+    "ms": 32.689,
+    "pages": 3,
+    "correct": true
+   },
+   {
+    "category": "cs.CR",
+    "documents": 5432,
+    "ms": 811.595,
+    "pages": 15,
+    "correct": true
+   },
+   {
+    "category": "stat.ML",
+    "documents": 2468,
+    "ms": 198.534,
+    "pages": 7,
+    "correct": true
+   },
+   {
+    "category": "cs.DC",
+    "documents": 2068,
+    "ms": 146.309,
+    "pages": 6,
+    "correct": true
+   },
+   {
+    "category": "cs.RO",
+    "documents": 9381,
+    "ms": 2501.257,
+    "pages": 26,
+    "correct": true
+   },
+   {
+    "category": "cs.IR",
+    "documents": 2049,
+    "ms": 154.846,
+    "pages": 6,
+    "correct": true
+   },
+   {
+    "category": "cs.HC",
+    "documents": 2749,
+    "ms": 230.195,
+    "pages": 8,
+    "correct": true
+   },
+   {
+    "category": "cs.DB",
+    "documents": 801,
+    "ms": 33.841,
+    "pages": 3,
+    "correct": true
+   },
+   {
+    "category": "cs.CL",
+    "documents": 13017,
+    "ms": 6053.157,
+    "pages": 36,
+    "correct": true
+   },
+   {
+    "category": "cs.SE",
+    "documents": 3560,
+    "ms": 439.252,
+    "pages": 10,
+    "correct": true
+   },
+   {
+    "category": "cs.LG",
+    "documents": 23518,
+    "ms": 14678.884,
+    "pages": 64,
+    "correct": true
+   },
+   {
+    "category": "cs.NE",
+    "documents": 658,
+    "ms": 22.214,
+    "pages": 2,
+    "correct": true
+   },
+   {
+    "category": "cs.CV",
+    "documents": 20625,
+    "ms": 11764.699,
+    "pages": 57,
+    "correct": true
+   },
+   {
+    "category": "cs.AI",
+    "documents": 13674,
+    "ms": 4847.833,
+    "pages": 38,
+    "correct": true
+   },
+   {
+    "category": "stat.ML",
+    "documents": 2468,
+    "ms": 176.249,
+    "pages": 7,
+    "correct": true
+   },
+   {
+    "category": "cs.HC",
+    "documents": 2749,
+    "ms": 254.912,
+    "pages": 8,
+    "correct": true
+   },
+   {
+    "category": "cs.CR",
+    "documents": 5432,
+    "ms": 759.097,
+    "pages": 15,
+    "correct": true
+   },
+   {
+    "category": "cs.RO",
+    "documents": 9381,
+    "ms": 2255.452,
+    "pages": 26,
+    "correct": true
+   },
+   {
+    "category": "cs.IR",
+    "documents": 2049,
+    "ms": 140.471,
+    "pages": 6,
+    "correct": true
+   },
+   {
+    "category": "cs.DB",
+    "documents": 801,
+    "ms": 29.928,
+    "pages": 3,
+    "correct": true
+   },
+   {
+    "category": "cs.AI",
+    "documents": 13674,
+    "ms": 4792.014,
+    "pages": 38,
+    "correct": true
+   },
+   {
+    "category": "cs.DC",
+    "documents": 2068,
+    "ms": 143.085,
+    "pages": 6,
+    "correct": true
+   },
+   {
+    "category": "cs.NE",
+    "documents": 658,
+    "ms": 24.332,
+    "pages": 2,
+    "correct": true
+   },
+   {
+    "category": "cs.CV",
+    "documents": 20625,
+    "ms": 10780.63,
+    "pages": 57,
+    "correct": true
+   },
+   {
+    "category": "cs.LG",
+    "documents": 23518,
+    "ms": 13788.711,
+    "pages": 64,
+    "correct": true
+   },
+   {
+    "category": "cs.SE",
+    "documents": 3560,
+    "ms": 391.006,
+    "pages": 10,
+    "correct": true
+   },
+   {
+    "category": "cs.CL",
+    "documents": 13017,
+    "ms": 4206.027,
+    "pages": 36,
+    "correct": true
+   }
+  ]
+ },
+ "checks": {
+  "counts_correct": true
+ },
+ "storage_calculated_bytes": {
+  "data": 295080664,
+  "index_all": 295080664,
+  "index_keys_only": 16704210
+ },
+ "storage_reported_bytes": {
+  "table_bytes": 285081445,
+  "gsi_bytes": 285081445
+ },
+ "raw_latencies_ms": {
+  "aggregation_count": [
+   10711.3709,
+   240.1899,
+   216.1803,
+   34.0956,
+   755.7188,
+   13880.6008,
+   379.2354,
+   4564.5303,
+   166.0556,
+   172.6488,
+   4688.5395,
+   2226.0627,
+   32.6891,
+   811.5949,
+   198.5345,
+   146.3094,
+   2501.2567,
+   154.8465,
+   230.1948,
+   33.8409,
+   6053.1568,
+   439.252,
+   14678.8844,
+   22.2136,
+   11764.6989,
+   4847.8333,
+   176.2491,
+   254.9116,
+   759.0967,
+   2255.4525,
+   140.4715,
+   29.9279,
+   4792.0136,
+   143.0846,
+   24.3317,
+   10780.6303,
+   13788.7108,
+   391.0059,
+   4206.0273
+  ]
+ }
+}

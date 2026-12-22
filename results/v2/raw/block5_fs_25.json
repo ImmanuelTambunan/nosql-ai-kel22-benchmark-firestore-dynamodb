@@ -1,0 +1,47 @@
+{
+ "variant": "fs_25",
+ "block": 5,
+ "config": {
+  "engine": "firestore",
+  "projection": null,
+  "batch": 25,
+  "ops": []
+ },
+ "limit": null,
+ "metadata": {
+  "database": "firestore",
+  "timestamp_utc": "2026-12-22T14:01:24.109361+00:00",
+  "python_version": "3.11.18",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "processor": "",
+  "num_records": 100000,
+  "runs": 1,
+  "bulk_workers": 8
+ },
+ "results": {
+  "bulk_insert": {
+   "operation": "bulk_insert",
+   "total_ops": 100000,
+   "total_wall_seconds": 21.0984,
+   "throughput_ops_per_sec": 4739.7,
+   "latency_mean_ms": 42.0875,
+   "latency_std_ms": 19.4875,
+   "latency_min_ms": 9.0726,
+   "latency_p50_ms": 37.3626,
+   "latency_p95_ms": 77.374,
+   "latency_p99_ms": 113.3721,
+   "latency_max_ms": 290.2981,
+   "batch_size": 25,
+   "num_batches": 4000,
+   "estimated_firestore_doc_storage_bytes": 292572836
+  }
+ },
+ "checks": {},
+ "storage_calculated_bytes": {
+  "data": 292572836,
+  "index_default": 791649394,
+  "index_exempt": 228174762
+ },
+ "storage_reported_bytes": {},
+ "raw_latencies_ms": {}
+}

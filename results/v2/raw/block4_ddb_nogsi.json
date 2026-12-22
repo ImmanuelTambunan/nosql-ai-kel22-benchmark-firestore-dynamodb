@@ -1,0 +1,53 @@
+{
+ "variant": "ddb_nogsi",
+ "block": 4,
+ "config": {
+  "engine": "dynamodb",
+  "projection": null,
+  "batch": 25,
+  "ops": []
+ },
+ "limit": null,
+ "metadata": {
+  "database": "dynamodb",
+  "timestamp_utc": "2026-12-22T13:43:43.854045+00:00",
+  "python_version": "3.11.18",
+  "platform": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+  "processor": "",
+  "num_records": 100000,
+  "runs": 1,
+  "bulk_workers": 8
+ },
+ "results": {
+  "bulk_insert": {
+   "operation": "bulk_insert",
+   "total_ops": 100000,
+   "total_wall_seconds": 22.1164,
+   "throughput_ops_per_sec": 4521.53,
+   "latency_mean_ms": 44.1363,
+   "latency_std_ms": 13.9619,
+   "latency_min_ms": 13.4132,
+   "latency_p50_ms": 42.4438,
+   "latency_p95_ms": 69.8904,
+   "latency_p99_ms": 79.5118,
+   "latency_max_ms": 100.885,
+   "batch_size": 25,
+   "num_batches": 4000,
+   "reported_table_size_bytes": 285081445,
+   "reported_gsi_size_bytes": 0,
+   "reported_total_storage_bytes": 285081445,
+   "reported_item_count": 100000
+  }
+ },
+ "checks": {},
+ "storage_calculated_bytes": {
+  "data": 295080664,
+  "index_all": 295080664,
+  "index_keys_only": 16704210
+ },
+ "storage_reported_bytes": {
+  "table_bytes": 285081445,
+  "gsi_bytes": 0
+ },
+ "raw_latencies_ms": {}
+}
