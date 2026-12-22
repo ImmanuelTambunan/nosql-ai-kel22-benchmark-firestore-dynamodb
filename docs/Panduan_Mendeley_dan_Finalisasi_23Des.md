@@ -1,4 +1,4 @@
-# Panduan Cepat Finalisasi & Pengumpulan Tanggal 23 Desember 2026
+# Panduan Finalisasi & Pengumpulan Tanggal 23 Desember 2026
 **Kelompok 22 — 12S3102 Basis Data Lanjut (Institut Teknologi Del)**  
 Immanuel Alexander Tambunan (`12S24034`) & Choqy Pananda Sirait (`12S24012`)
 
@@ -7,52 +7,25 @@ Immanuel Alexander Tambunan (`12S24034`) & Choqy Pananda Sirait (`12S24012`)
 ## 1. Paket File Wajib Dikumpulkan ke ecourse (Paling Lambat 23 Desember 2026)
 
 URL Pengumpulan: `https://ecourse2.del.ac.id/mod/assign/view.php?id=797963`  
-Tautan Repositori GitHub *(ubah ke **Public** sebelum kumpul)*:  
+Tautan Repositori GitHub *(ubah dari **Private** ke **Public** sebelum kumpul)*:  
 `https://github.com/ImmanuelTambunan/nosql-ai-kel22-benchmark-firestore-dynamodb`
 
-| No | Nama File Wajib | Lokasi Saat Ini | Status |
-| :-: | :--- | :--- | :---: |
-| 1 | `BDL_Kelompok22_Laporan.docx` | `d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\` | ✅ Siap (30 hal, 4 SS + 6 grafik 300 DPI) |
-| 2 | `BDL_Kelompok22_Laporan.pdf` | `d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\` | ✅ Siap *(ekspor ulang jika `.docx` diedit)* |
-| 3 | `BDL_Kelompok22_PaperJICSA.docx` | `d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\` | ✅ Siap (template resmi JICSA, **15 hal**) |
-| 4 | `BDL_Kelompok22_PaperJICSA.pdf` | `d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\` | ✅ Siap *(ekspor ulang jika `.docx` diedit)* |
-| + | `BDL_Kelompok22_Presentasi.pptx` | `d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\` | ✅ Siap (12 slide presentasi Minggu 3) |
+| No | Nama File Wajib | Lokasi Output Final | Catatan |
+| :-: | :--- | :--- | :--- |
+| 1 | `BDL_Kelompok22_Laporan.docx` | `d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\` | A4, 12 pt, spasi 1,5, 4 SS terpotong bersih + grafik v1 & v2, 26 ref APA 7th |
+| 2 | `BDL_Kelompok22_Laporan.pdf` | `d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\` | Ekspor ulang dari `.docx` final sesudah Mendeley & parafrase |
+| 3 | `BDL_Kelompok22_PaperJICSA.docx` | `d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\` | Template resmi JICSA (`Palatino Linotype`), **wajib 10–15 halaman** |
+| 4 | `BDL_Kelompok22_PaperJICSA.pdf` | `d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\` | Ekspor ulang dari `.docx` final (**cek ulang halaman ≤ 15!**) |
+| + | `BDL_Kelompok22_Presentasi.pptx` | `d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\` | 12 slide presentasi Minggu 3 (opsional/sesuai sesi kelas) |
 
 ---
 
-## 2. Panduan Cepat Tautkan *Live Citation* Mendeley di MS Word (±10 Menit)
+## 2. Alur Kerja & Commit Asli untuk Choqy (`ChoqySirait`)
 
-Karena **24 referensi sudah masuk di Mendeley Desktop** dan **MS Word Plugin sudah terpasang**, lakukan langkah ini pada `BDL_Kelompok22_PaperJICSA.docx` (prioritas utama modul) dan `BDL_Kelompok22_Laporan.docx`:
+> **Penting (Integritas GitHub):** Commit atas nama `ChoqySirait` **harus dilakukan dari akun GitHub Choqy sendiri** (bukan mengubah `git config` di laptop Immanuel).
 
-1. Buka `BDL_Kelompok22_PaperJICSA.docx` di Microsoft Word.
-2. Klik tab **References** → pada kotak **Mendeley Cite-O-Matic**, pilih Style: **American Psychological Association 7th edition**.
-3. Gunakan tabel peta sitasi di bawah ini untuk mengganti sitasi teks menjadi *live field* Mendeley via tombol **Insert Citation** (ketik nama belakang penulis pertama + tahun):
-
-| Bagian di Paper JICSA | Sitasi yang Muncul (Berurutan) |
-| :--- | :--- |
-| **1. Introduction** | `(Kreuzberger et al., 2023; Pan, Wang, & Li, 2024; Peng et al., 2026; Zhang et al., 2025)` • `(Khan et al., 2023; Dong et al., 2024)` • `(Hassan et al., 2021; Li et al., 2022; Mullapudi, 2025)` • `(Bell et al., 2026)` • `(Elhemali et al., 2022)` |
-| **2.1 Cloud-Native & Serverless** | `(Dong et al., 2024; Mullapudi, 2025)` • `(Hassan et al., 2021; Li et al., 2022; Barnhart et al., 2024)` • `Bell et al. (2026)` • `Elhemali et al. (2022)` |
-| **2.2 Consistency & Benchmarking** | `(Khan et al., 2023; Ahmed et al., 2023)` • `Idziorek et al. (2023)` • `Ferreira et al. (2025)` • `Semma (2023)` • `Kot and Smołka (2023)` • `Kim et al. (2023)` |
-| **2.3 RAG, Vector & GraphRAG** | `(Huang & Huang, 2026; Wu et al., 2026; Nandi et al., 2026)` • `Pan, Wang, and Li (2024)` • `(Pan et al., 2024; Peng et al., 2026)` |
-| **2.4 Feature Stores & Agent Memory** | `(Kreuzberger et al., 2023)` • `(Liu et al., 2023; Wooders et al., 2023)` • `(Zhang et al., 2025)` |
-| **4.1 Table 3** | `(Bell et al., 2026)` • `(Elhemali et al., 2022)` • `(Ahmed et al., 2023)` • `(Idziorek et al., 2023)` • `(Semma, 2023)` |
-| **5.1 Local vs. Cloud Discussion** | `(Kim et al., 2023)` • `(Elhemali et al., 2022)` • `(Bell et al., 2026)` • `(Elhemali et al., 2022; Ferreira et al., 2025)` • `(Kot & Smołka, 2023)` • `(Bell et al., 2026)` • `Semma's (2023)` |
-| **5.2 Mapping 5 AI Workloads** | `(Kreuzberger et al., 2023; Semma, 2023)` • `Pan, Wang, and Li (2024)` & `Huang and Huang (2026)` • `(Elhemali et al., 2022; Liu et al., 2023; Wooders et al., 2023)` • `(Peng et al., 2026; Pan et al., 2024)` • `(Zhang et al., 2025)` |
-
-4. Di bagian **References** (halaman 14–15), hapus daftar pustaka teks statis lama, lalu klik **Insert Bibliography** (Mendeley akan men-generate daftar 24 referensi otomatis!).
-5. Pastikan total halaman `BDL_Kelompok22_PaperJICSA.docx` tetap berada di rentang **10–15 halaman** (atur ukuran font daftar pustaka ke `9 pt` Palatino Linotype bila perlu).
-6. Lakukan **File → Save As → PDF** untuk menimpa `BDL_Kelompok22_PaperJICSA.pdf` (dan `BDL_Kelompok22_Laporan.pdf`).
-
-> **Catatan Penting APA vs. IEEE:** Jika dosen mengonfirmasi di grup kelas bahwa Paper harus memakai gaya **IEEE**, cukup ubah dropdown **Style** di Mendeley Cite-O-Matic menjadi **IEEE** — seluruh sitasi & daftar pustaka berubah otomatis dalam 1 detik!
-
----
-
-## 3. Panduan Commit Langsung untuk Choqy (`ChoqySirait`) — 5 Menit!
-
-Agar riwayat kontribusi di halaman **Insights → Contributors** GitHub menampilkan kedua anggota secara langsung:
-
-1. **Immanuel** undang akun **`ChoqySirait`** di GitHub → **Settings → Collaborators → Add people**.
-2. Di **laptop Choqy**, jalankan perintah berikut di terminal/Git Bash:
+1. **Immanuel** membuka GitHub repo → **Settings → Collaborators → Add people** → tambahkan `ChoqySirait`. Choqy menerima undangan lewat email.
+2. Di **laptop Choqy**, jalankan:
    ```bash
    git clone https://github.com/ImmanuelTambunan/nosql-ai-kel22-benchmark-firestore-dynamodb.git
    cd nosql-ai-kel22-benchmark-firestore-dynamodb
@@ -60,20 +33,61 @@ Agar riwayat kontribusi di halaman **Insights → Contributors** GitHub menampil
    git config user.email "krisky325@gmail.com"
    git checkout -b feat/firestore-choqy
    ```
-3. Choqy melakukan peninjauan & suntingan nyata pada bagian tanggung jawabnya (misalnya: menambahkan catatan validasi skema Firestore di `docs/Minggu2_Kajian_Literatur_Dimensi1_7_Kel22.md`, memeriksa `scripts/benchmark_firestore.py`, dan menambahkan checklist verifikasi Mendeley), lalu commit & push:
-   ```bash
-   git add .
-   git commit -m "docs(firestore): verify Dimensions 1-7 profile and Mendeley APA citations"
-   git push -u origin feat/firestore-choqy
-   ```
-4. Buka **Pull Request** di GitHub dari `feat/firestore-choqy` → `main`, lalu **Merge**.
+   *(Pastikan email sama persis dengan yang terdaftar di GitHub Settings → Emails milik Choqy agar avatar & kontribusi terhubung.)*
+3. **Commit bertahap per tugas** (3 commit terpisah):
+   - **Tugas 1** (`docs/Minggu2_Kajian_Literatur_Dimensi1_7_Kel22.md`): perbaiki fakta Firestore Enterprise Pipelines (JOIN subquery GA Apr 2026, full-text preview), penghapusan batas 500 tulis (sisa batas 10 MiB), dan koreksi rujukan `count()` dari Semma ke dokumentasi resmi Cloud Firestore.
+     ```bash
+     git add docs/Minggu2_Kajian_Literatur_Dimensi1_7_Kel22.md
+     git commit -m "docs(firestore): update query and write-limit facts from 2026 docs"
+     ```
+   - **Tugas 2** (`references/all_references.bib`, `references/all_references.ris`, `references/week1_references.bib`, `references/week1_references.ris`, `docs/Minggu2_Kajian_Literatur_Dimensi1_7_Kel22.md`): perbaiki 5 penulis `Semma, A. B., Ali, M., Saerozi, M., Mansur, & Kusrini (2023)`, nama depan `Kot, Sylwester`, `Ahmed, Jaafar`, `Karpenko, Andrii`, serta tambahkan 2 rilis resmi 2026 (`Amazon Web Services, 2026` & `Chen & Nguyen, 2026`) agar konsisten 26 referensi.
+     ```bash
+     git add references docs/Minggu2_Kajian_Literatur_Dimensi1_7_Kel22.md
+     git commit -m "fix(references): correct Semma et al. (2023) authors and sync 2026 refs"
+     ```
+   - **Tugas 3** *(setelah Benchmark v2 selesai & hasil `results/v2/summary/` sudah di-push ke `main`)*:
+     ```bash
+     git pull origin main
+     # buat docs/Tinjauan_Firestore_v2.md (setengah halaman menjawab 4 pertanyaan v2)
+     git add docs/Tinjauan_Firestore_v2.md
+     git commit -m "docs(firestore): review v2 batch-size, storage and count results"
+     git push -u origin feat/firestore-choqy
+     ```
+4. Buat **Pull Request** (`feat/firestore-choqy` → `main`), lalu Immanuel klik **Merge pull request** (**jangan pilih Squash**, agar 3 commit asli Choqy tetap tampil).
 
 ---
 
-## 4. Checklist Detik Terakhir (22–23 Desember)
+## 3. Eksekusi Benchmark v2 (±45 Menit, Resumable)
 
-- [ ] **Parafrase & Cek Turnitin:** Baca ulang bersama, sesuaikan kalimat dengan gaya pribadi (terutama Bab 1, Bab 2/Related Work, dan Kesimpulan) → pastikan **Similarity < 15%** & **AI Detection < 25%**.
-- [ ] **Ekspor PDF Final:** Pastikan kedua file `.pdf` identik dengan versi `.docx` terbaru.
+Setelah Docker Desktop berjalan:
+```powershell
+cd "d:\Semester 5\BASDATLAN\Tugar Proyek Akhir\nosql-ai-kel22-benchmark-firestore-dynamodb"
+# 1) Uji cepat ~1 menit
+.\scripts\run_v2.ps1 -Smoke
+
+# 2) Eksekusi penuh 5 blok x 5 varian (~45 menit; jika terpotong, jalankan ulang perintah sama)
+.\scripts\run_v2.ps1
+```
+Hasil otomatis tersimpan di `results/v2/summary/` (`ringkasan_v2.md`, `operasi.csv`, `rasio.csv`, `penyimpanan.csv`, `memori_puncak.csv`, `pemeriksaan.csv`, dan 3 grafik PNG 300 DPI). Setelah selesai, bangun ulang `.docx`/`.pdf` dan `.pptx` agar seluruh angka v2 otomatis masuk.
+
+---
+
+## 4. Tautkan *Live Citation* Mendeley di MS Word (±10 Menit)
+
+Setelah Choqy memperbarui `.ris` (26 referensi: 22 jurnal = 84,6%, 2 USENIX ATC, 2 rilis resmi 2026), **impor ulang `references/all_references.ris` ke Mendeley Desktop** (hapus entri duplikat lama Semma yang hanya 1 penulis), lalu:
+
+1. Buka `BDL_Kelompok22_PaperJICSA.docx` (dan `BDL_Kelompok22_Laporan.docx`) di Microsoft Word.
+2. Pilih tab **References** → Style: **American Psychological Association 7th edition** *(jika dosen menyuruh IEEE, cukup ubah Style dropdown ke IEEE)*.
+3. Ganti sitasi statis memakai **Insert Citation** — pastikan seluruh sitasi **Semma** kini tampil sebagai `Semma et al., 2023`, dan tambahkan sitasi `Amazon Web Services (2026)` serta `Chen & Nguyen (2026)`.
+4. Di bagian **References / Daftar Pustaka**, hapus daftar teks statis lalu klik **Insert Bibliography**.
+5. Pastikan `BDL_Kelompok22_PaperJICSA.docx` tetap **10–15 halaman** (atur ukuran daftar pustaka ~8,7–9 pt Palatino Linotype jika nyaris melampaui 15 halaman).
+
+---
+
+## 5. Cek Turnitin (No-Repository) & Checklist Final 23 Desember
+
+- [ ] **Parafrase Natural Bersama:** Baca ulang Bab 1, Bab 2/Related Work, Diskusi, dan Kesimpulan; sesuaikan kalimat agar mengalir alami sesuai gaya pribadi sebelum cek plagiarisme & AI.
+- [ ] **Cek Turnitin No-Repository:** Prioritaskan jalur resmi kampus (Perpustakaan IT Del / slot Turnitin draft di ecourse jika disediakan dosen). **Jangan pernah** mengunggah file ke situs cek plagiarisme acak yang menyimpan dokumen ke repository! Target: **Similarity < 15%** (JICSA) & **AI Detection < 25%**.
+- [ ] **Ekspor PDF Final:** `File → Save As → PDF` dari `.docx` terbaru (periksa visual tiap halaman & pastikan Paper ≤ 15 halaman).
 - [ ] **Ubah Repo GitHub menjadi `Public`:** Settings → Danger Zone → *Change repository visibility → Make public*.
-- [ ] **Unggah ke ecourse sebelum batas waktu** (keempat file + tautan repo GitHub).
-- [ ] **Isi Peer Assessment** jika dibuka oleh dosen di ecourse.
+- [ ] **Unggah ke ecourse sebelum tenggat 23 Desember 2026** (4 file wajib + tautan repo GitHub) & isi Peer Assessment jika tersedia.

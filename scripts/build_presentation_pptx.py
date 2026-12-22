@@ -304,7 +304,7 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
         s2, 6.8, 1.35, 5.98, 5.45,
         "4 Tujuan & Kontribusi Utama Kelompok 22",
         [
-            ("Sintesis 24 Literatur (2021–2026): ", "91,7% jurnal peer-reviewed (PVLDB, VLDBJ, IEEE TKDE/Access, ACM CSUR/TOIS) + 2 paper resmi USENIX ATC AWS."),
+            ("Sintesis 26 Literatur (2021–2026): ", "22 artikel jurnal peer-reviewed (84,6%: PVLDB, VLDBJ, IEEE TKDE/Access, ACM CSUR/TOIS), 2 paper USENIX ATC AWS, & 2 rilis resmi 2026."),
             ("Evaluasi Seimbang 8 Dimensi: ", "Dimensi 1–7 berbasis literatur mendalam + Dimensi 8 berbasis eksperimen nyata Docker Compose."),
             ("Benchmark 100.000 arXiv + 384-Dim Embedding: ", "5 operasi (Bulk Insert, Read by Key, Filter Query, Count Agg, Update) × 3 pengulangan independen."),
             ("Pemetaan 5 Kebutuhan AI & Studi Kasus: ", "Merancang arsitektur polyglot persistence untuk Real-Time Collaborative AI Research Copilot."),
@@ -316,7 +316,7 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
     # SLIDE 3: SINTESIS 24 LITERATUR (4 KLASTER)
     # -------------------------------------------------------------------------
     s3 = prs.slides.add_slide(blank)
-    add_header_footer(s3, "2. Sintesis Tinjauan Pustaka (24 Referensi Terverifikasi)", "91,7% artikel jurnal 2021–2026 (22 jurnal + 2 USENIX ATC) — 100% DOI/URL terverifikasi di Mendeley APA 7th", 3)
+    add_header_footer(s3, "2. Sintesis Tinjauan Pustaka (26 Referensi Terverifikasi)", "84,6% artikel jurnal 2021–2026 (22 jurnal + 2 USENIX ATC + 2 rilis resmi 2026) — 100% DOI/URL terverifikasi", 3)
 
     add_card(
         s3, 0.55, 1.35, 5.95, 2.6,
@@ -332,7 +332,7 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
         "Klaster B — Konsistensi CAP/PACELC & Benchmark",
         [
             ("ACID pada NoSQL Modern: ", "Transaksi 2PC tanpa global lock di DynamoDB (Idziorek et al., 2023); SLR SQL vs. NoSQL (Khan et al., 2023)."),
-            ("Biaya Konsistensi & Metodologi: ", "YCSB strong vs. eventual (Ferreira et al., 2025); optimasi biaya read Firestore (Semma, 2023; Kot & Smołka, 2023)."),
+            ("Biaya Konsistensi & Metodologi: ", "YCSB konsistensi Cassandra/MongoDB/Redis (Ferreira et al., 2025); optimasi agregasi Firestore (Semma et al., 2023; Kot & Smołka, 2023)."),
         ],
         border_color=AWS_BLUE, font_size=12.5,
     )
@@ -368,8 +368,8 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
             ["1. Tujuan", "Google Cloud (2019); live real-time sync & offline-first web/mobile (Bell et al., 2026).", "AWS (2012); latensi single-digit ms stabil hingga 89,2M req/s (Elhemali et al., 2022)."],
             ["2. Model Data", "Collections → Docs → Subcollections; maks. 1 MiB/doc; VectorValue (≤2.048 dim).", "Tables → Items (wajib PK + opsional SK); maks. 400 KB/item; atribut Biner (B)."],
             ["3. Storage & Partisi", "Spanner/Colossus + Autopilot/Slicer; range partitioning (rawan hotspot ID monoton); Paxos.", "Stateless Routers + B-tree SSD + WAL; consistent-hash PK + split-for-heat; Paxos 3-AZ."],
-            ["4. Query & Indeks", "gRPC/REST fluent API; onSnapshot; native count()/sum()/avg() & cloud KNN vector.", "REST/PartiQL; GetItem/Query (wajib PK); LSI (≤5) & GSI (≤20); tanpa agregasi/vector native."],
-            ["5. Konsistensi & ACID", "CP (PC/EC); default Strong Consistency global; ACID ≤500 dok; offline eventual.", "Tunable Read: PC/EL eventual (0,5 RCU) atau PC/EC strong (1 RCU); ACID 2PC ≤100 item."],
+            ["4. Query & Indeks", "gRPC/REST fluent API; onSnapshot; Enterprise Pipelines GA Apr 2026 (JOIN subquery, full-text preview); native count() & cloud KNN.", "REST/PartiQL; GetItem/Query (wajib PK); LSI (≤5) & GSI (≤20); native ANN SearchVectors GA 5 Agt 2026 + inline filters."],
+            ["5. Konsistensi & ACID", "CP (PC/EC); default Strong Consistency global; ACID multi-dok (batas 500 tulis dihapus 2023, batas 10 MiB berlaku); offline eventual.", "Tunable Read: PC/EL eventual (0,5 RCU) atau PC/EC strong (1 RCU); ACID 2PC ≤100 item / 4 MB (Idziorek et al., 2023)."],
             ["6. Skala & HA", "Serverless horizontal; aturan ramp-up 500/50/5; ~1 write/s per doc; SLA 99,999%.", "Serverless On-Demand instan / Provisioned; opsional DAX mikrodetik; TTL & Streams gratis."],
             ["7. Ekosistem & Biaya", "GCP, Vertex AI, Genkit, LangChain; biaya per doc read/write/delete (sensitif fan-out).", "AWS, boto3, SageMaker, Bedrock, LangChain; biaya per RCU (4 KB) / WCU (1 KB)."],
         ],
@@ -391,7 +391,7 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
             ("Kuota Container Identik: ", "2.0 vCPU, 3,5 GiB RAM (3584m), JVM Heap -Xms512m -Xmx2560m untuk kedua DB."),
             ("Paritas Mode In-Memory: ", "DynamoDB Local (-inMemory) disetarakan dengan Firestore Emulator (intrinsik in-memory) guna menghilangkan bias fsync WSL2."),
             ("Eksekusi Sekuensial Terisolasi: ", "Hanya 1 container DB aktif per sesi uji (nol kontensi CPU/RAM) × 3 run clean-state independen."),
-            ("Verifikasi Lintas DB (100% Identik): ", "5.000/5.000 reads ditemukan, 20.000 filter items, & total 484.816 pada 50 kueri COUNT."),
+            ("Verifikasi Lintas DB: ", "v1: 5.000/5.000 reads ditemukan & total 484.816 pada 50 COUNT; v2 menambahkan verifikasi SHA-256 ID dokumen filter, 5 blok counterbalanced, & warmup."),
         ],
         border_color=NAVY, font_size=13.0,
     )
@@ -421,8 +421,8 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
         s6, 0.45, 5.32, 12.45, 1.62,
         "Sorotan Utama Throughput & Insert Massal",
         [
-            ("Bulk Insert 100k: ", f"Firestore Emulator ({fs_agg['bulk_insert']['total_wall_seconds_mean']:.2f}±{fs_agg['bulk_insert']['total_wall_seconds_std']:.2f} s; 4.716 ops/s) 1,44× lebih cepat dari DynamoDB Local ({ddb_agg['bulk_insert']['total_wall_seconds_mean']:.2f}±{ddb_agg['bulk_insert']['total_wall_seconds_std']:.2f} s; 3.293 ops/s) karena batch 400 vs. 25 & tanpa duplikasi GSI."),
-            ("Polarisasi Query: ", "DynamoDB unggul telak 76,3× pada Filter Query (61,11 vs. 0,80 q/s), sedangkan Firestore unggul 3,2× pada Aggregation COUNT (0,83 vs. 0,26 q/s)."),
+            ("Bulk Insert 100k (v1): ", f"Firestore Emulator batch 400 ({fs_agg['bulk_insert']['total_wall_seconds_mean']:.2f}±{fs_agg['bulk_insert']['total_wall_seconds_std']:.2f} s; 4.716 ops/s) lebih cepat dari DynamoDB Local batch 25 + GSI ALL ({ddb_agg['bulk_insert']['total_wall_seconds_mean']:.2f}±{ddb_agg['bulk_insert']['total_wall_seconds_std']:.2f} s; 3.293 ops/s); v2 memisahkan efek batch vs. GSI."),
+            ("Polarisasi Query & COUNT: ", "DynamoDB unggul 76,3× pada Filter Query lokal (61,11 vs. 0,80 q/s) karena B-tree GSI; pada COUNT, DynamoDB lebih cepat di 24/50 kueri (≤5.432 dok) sedangkan Firestore datar ~1,1 s (titik silang 5.432–9.381 dok)."),
         ],
         border_color=AMBER, font_size=12.0,
     )
@@ -457,12 +457,12 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
     s8.shapes.add_picture(str(charts / "fig6_storage_memory_comparison.png"), Inches(0.55), Inches(1.4), width=Inches(8.4))
     add_card(
         s8, 9.15, 1.4, 3.65, 5.3,
-        "Analisis Jejak Sumber Daya",
+        "Analisis Jejak Sumber Daya (v1 → v2)",
         [
-            ("Duplikasi GSI DynamoDB: ", "Tabel utama 271,9 MiB + GSI_CategoryYear (ProjectionType=ALL) 271,9 MiB = total 543,7 MiB (2× penyimpanan)."),
-            ("Estimasi Dokumen Firestore: ", "279,0 MiB (setara tabel utama DynamoDB karena tidak menduplikasi payload embedding pada indeks sekunder)."),
-            ("RAM Puncak Container: ", "DynamoDB Local 2,83 GiB (80,8%) vs. Firestore Emulator 2,48 GiB (70,9%) — selisih 358 MiB berkorelasi langsung dengan duplikasi GSI."),
-            ("Implikasi Biaya AI: ", "Hindari ProjectionType=ALL pada GSI DynamoDB jika item membawa vektor embedding!"),
+            ("Duplikasi GSI DynamoDB: ", "Tabel utama 271,9 MiB + GSI_CategoryYear (ProjectionType=ALL) 271,9 MiB = total 543,7 MiB (hasil hitung rumus resmi)."),
+            ("Catatan Indeks Firestore: ", "Estimasi v1 (279,0 MiB) hanya data dokumen; v2 menghitung data + single-field index otomatis bawaan & opsi pengecualian indeks."),
+            ("Memori Container: ", "Snapshot pasca-uji v1 mencatat 2,83 GiB vs. 2,48 GiB (termasuk dinamika heap JVM); v2 mengukur puncak aktual via cgroup v2 memory.peak."),
+            ("Implikasi Biaya AI: ", "Hindari ProjectionType=ALL pada GSI DynamoDB & kecualikan field vektor/abstrak dari indeks otomatis Firestore!"),
         ],
         border_color=NAVY, font_size=12.0,
     )
@@ -479,27 +479,27 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
         [
             [
                 "Read by Key &\nPartial Update",
-                "Firestore lebih cepat 8–28%\n(1,60 & 1,39 ms vs. 1,74 & 1,93 ms)",
-                "BERBALIK: DynamoDB 2–5 ms vs.\nFirestore mobile ~120–140 ms",
-                "Di lokal tanpa network RTT, gRPC biner unggul atas JSON/HTTP. Di cloud, DynamoDB Eventual Read menghindari konsensus Paxos lintas zona (Elhemali et al., 2022; Kot & Smołka, 2023).",
+                "Selisih read v1 < SD\n(1,60±0,22 vs. 1,74±0,30 ms;\nupdate 1,39 vs. 1,93 ms)",
+                "DynamoDB: rata-rata 1-digit ms rendah\n(1 KB server-side); Firestore mobile:\n92–122 ms baca / 77–128 ms update",
+                "Dugaan pengaruh gRPC vs. JSON/HTTP diuji lagi via CI 95% di v2. Di cloud, latensi seluler Firestore dipicu overhead jaringan & jarak server (Elhemali et al., 2022; Kot & Smołka, 2023).",
             ],
             [
                 "Filter Query\n(Cat + Year)",
                 "DynamoDB 76,3× lebih cepat\n(16,39 vs. 1.250,48 ms)",
-                "BERBEDA: Cloud Firestore O(result_set)\nberkat indeks terdistribusi Spanner",
-                "SQLite DynamoDB Local membangun B-tree GSI nyata O(log N + k), sedangkan Firestore Emulator memindai linear O(N) tanpa materialisasi indeks komposit (Bell et al., 2026).",
+                "TIDAK SETARA DI CLOUD:\nCloud Firestore O(result_set)\nberkat composite index Spanner",
+                "SQLite DynamoDB Local membangun B-tree GSI nyata O(log N + k), sedangkan Firestore Emulator tampak memindai linear O(N) seluruh koleksi (Bell et al., 2026).",
             ],
             [
                 "Aggregation\nCOUNT",
-                "Firestore 3,2× lebih cepat &\n10,1× lebih baik di p95",
-                "KONSISTEN dengan produksi cloud\n(Semma, 2023)",
-                "Firestore mengirim 1 integer via native .count(). DynamoDB tanpa agregator memindai GSI berbatas 1 MB/halaman (puluhan loop LastEvaluatedKey untuk 23.518 item cs.LG).",
+                "DynamoDB menang 24/50 kueri\n(≤5.432 dok); Firestore datar ~1,1 s\n(titik silang 5.432–9.381 dok)",
+                "Di cloud bergantung ukuran partisi,\nproyeksi GSI, & agregasi server-side",
+                "Paginasi 1 MB DynamoDB GSI ALL melambat hanya di kategori besar (cs.LG 23.518 dok = 12,7 s; dimitigasi KEYS_ONLY di v2). Cloud Firestore memakai count() resmi / dokumen ringkasan (Semma et al., 2023).",
             ],
             [
                 "Bulk Insert\n100.000 rec",
-                "Firestore 1,44× lebih cepat\n(21,23 vs. 30,67 detik)",
-                "BERIMBANG/BERBALIK di skala masif:\nDynamoDB On-Demand tanpa ramp-up",
-                "Batch 400 vs. 25 dan duplikasi GSI memperlambat DynamoDB lokal; namun di cloud DynamoDB menskala paralel instan tanpa aturan 500/50/5 Firestore.",
+                "v1: FS batch 400 (21,23 s) vs.\nDDB batch 25 + GSI (30,67 s)\n(dua variabel tercampur)",
+                "Di cloud DynamoDB On-Demand\nskalabel instan tanpa ramp-up\n500/50/5 Firestore",
+                "Batch 400 (~1,1 MiB) adalah pilihan skrip (batas 500 tulis Firestore dihapus 2023, sisa batas 10 MiB). v2 menguji batch setara 25 dan DynamoDB tanpa GSI.",
             ],
         ],
         [1.9, 2.6, 2.85, 4.88],
@@ -516,10 +516,10 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
         s10, 0.55, 1.38, 12.23, 5.45,
         ["Tahap Pipeline AI", "Firebase Firestore", "Amazon DynamoDB", "Rekomendasi Beralasan"],
         [
-            ["1. Data Latih & Metadata", "★★★★☆ (Tinggi)", "★★★☆☆ (Menengah–Tinggi)", "Firestore untuk katalog eksploratif & count() sisi server (dokumen ≤1 MiB); DynamoDB + S3 untuk high-velocity ingestion."],
-            ["2. Vector Search & RAG", "★★★★☆ (<1M dok)", "★☆☆☆☆ (Tidak Native)", "Firestore unggul untuk RAG terpadu skala kecil–menengah (VectorValue + findNearest); skala masif wajib Qdrant/Milvus (Pan et al., 2024)."],
-            ["3. Feature Store & Inferensi", "★★☆☆☆ (Terbatas)", "★★★★★ (Sangat Tinggi)", "Amazon DynamoDB mutlak unggul: single-digit ms deterministik, tunable read, On-Demand instan, & opsi DAX (Liu et al., 2023; Wooders et al., 2023)."],
-            ["4. Knowledge Graph / GraphRAG", "★☆☆☆☆ (Tidak Optimal)", "★★☆☆☆ (1-Hop Saja)", "Keduanya tidak cocok multi-hop GraphRAG — gunakan Neo4j/Neptune (Peng et al., 2026); DynamoDB hanya untuk 1-hop adjacency."],
+            ["1. Data Latih & Metadata", "★★★★☆ (Tinggi)", "★★★☆☆ (Menengah–Tinggi)", "Firestore untuk katalog fleksibel & count() (kecualikan indeks field besar); DynamoDB + S3 untuk high-velocity ingestion."],
+            ["2. Vector Search & RAG", "★★★★☆ (findNearest)", "★★★★☆ (SearchVectors GA Agt 2026)", "Keduanya kini mendukung native vector search serverless! Qdrant/Milvus tetap dipilih bila butuh portabilitas multi-cloud, tuning HNSW mendalam, atau hybrid BM25."],
+            ["3. Feature Store & Inferensi", "★★☆☆☆ (Terbatas)", "★★★★★ (Sangat Tinggi)", "Amazon DynamoDB mutlak unggul: single-digit ms rendah deterministik, tunable read, On-Demand instan, & opsi DAX (Liu et al., 2023; Wooders et al., 2023)."],
+            ["4. Knowledge Graph / GraphRAG", "★☆☆☆☆ (1,5/5 — Subquery)", "★★☆☆☆ (1-Hop Saja)", "Keduanya tidak menggantikan native Graph DB (Neo4j/Neptune) untuk multi-hop GraphRAG (Peng et al., 2026; Pan et al., 2024)."],
             ["5. Logging & Memori Agen AI", "★★★★☆ (Live UI)", "★★★★★ (State, TTL & Logs)", "Komplementer: Firestore untuk live chat & offline sync (onSnapshot); DynamoDB untuk checkpoints, session TTL gratis, & Streams telemetry (Zhang et al., 2025)."],
         ],
         [2.5, 2.0, 2.2, 5.53],
@@ -538,8 +538,8 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
         "Justifikasi Kombinasi Hybrid",
         [
             ("Firebase Firestore: ", "Menyinkronkan catatan riset, anotasi tim, & chat agen secara live (onSnapshot + offline cache) serta vector search koleksi pribadi tim."),
-            ("Amazon DynamoDB: ", "Online Feature Store preferensi peneliti & inference cache <5 ms, checkpoint LangGraph ber-TTL 24 jam, & log token/latensi ber-TTL 30 hari via Streams."),
-            ("Pendamping Spesialis: ", "Qdrant/Milvus (ANN HNSW 100k+ arXiv), Neo4j (multi-hop citation GraphRAG), & S3/GCS (PDF penuh >1 MiB)."),
+            ("Amazon DynamoDB: ", "Online Feature Store preferensi peneliti, inference cache, checkpoint LangGraph ber-TTL 24 jam, log ber-TTL 30 hari via Streams, & opsi SearchVectors GA jika terpusat di AWS."),
+            ("Pendamping Spesialis: ", "Qdrant/Milvus (portabilitas multi-cloud, tuning HNSW & hybrid BM25), Neo4j (multi-hop citation GraphRAG), & S3/GCS (PDF penuh >1 MiB)."),
         ],
         border_color=GREEN, font_size=12.0,
     )
@@ -555,8 +555,8 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
         "Kesimpulan Utama",
         [
             ("Saling Melengkapi, Bukan Saling Meniadakan: ", "Firestore & DynamoDB menempati lapisan arsitektur AI yang berbeda secara fundamental."),
-            ("Kapan Pilih Firestore: ", "Aplikasi AI kolaboratif real-time, dukungan offline, metadata semi-terstruktur beragregasi, & RAG unified skala <1 juta dokumen."),
-            ("Kapan Pilih DynamoDB: ", "Online Feature Store, inference cache <5 ms, agent checkpointing ber-TTL otomatis, & MLOps telemetry throughput ekstrem."),
+            ("Kapan Pilih Firestore: ", "Aplikasi AI kolaboratif real-time (onSnapshot), dukungan offline, katalog metadata semi-terstruktur, & RAG terpadu di ekosistem GCP/Firebase."),
+            ("Kapan Pilih DynamoDB: ", "Online Feature Store, inference cache latensi stabil, agent checkpointing ber-TTL otomatis, telemetri MLOps masif, & SearchVectors terpadu di ekosistem AWS."),
             ("Polyglot Persistence: ", "Kombinasi keduanya + Vector/Graph DB spesialis memberikan fondasi paling tangguh."),
         ],
         border_color=NAVY, font_size=12.8,
@@ -567,7 +567,8 @@ def build_presentation(repo_root: Path, out_path: Path) -> None:
         [
             ("Izin Volume SQLite DynamoDB Local: ", "Diperbaiki lewat user root & diselaraskan ke mode -inMemory agar setara Firestore Emulator."),
             ("Lonjakan 16-Thread ONNX di WSL2: ", "Dirombak menjadi pipeline resumable per 10.000 record (threads=4, batch=64) hingga tuntas 100k dalam 23,6 menit."),
-            ("Ketiadaan Indeks Komposit Emulator Firestore: ", "Dilaporkan transparan & dianalisis kritis terhadap arsitektur Spanner produksi (Bell et al., 2026)."),
+            ("Bias Metodologis v1 & Perbaikan ke v2: ", "Restart container + warmup atasi JVM warm-up, blok counterbalanced atasi efek urutan, batch 25 & GSI KEYS_ONLY/tanpa GSI, rumus penyimpanan data+indeks, & cgroup v2 memory.peak."),
+            ("Keterbatasan Emulator Lokal: ", "Emulator tidak mereplikasi Paxos cloud, indeks komposit Firestore, maupun vector search (SearchVectors/findNearest) — seluruhnya dilaporkan transparan."),
         ],
         border_color=AMBER, font_size=12.8,
     )
